@@ -272,6 +272,7 @@ body.authenticated .auth-screen{display:none!important}
  <button data-page="relatorios"><span class="ico">▤</span><span class="txt">Relatórios</span></button>
  <button data-page="auditoria"><span class="ico">◷</span><span class="txt">Histórico & Auditoria</span></button>
  <button data-page="definicoes"><span class="ico">⚙</span><span class="txt">Definições</span></button>
+ <button data-page="ia"><span class="ico">✦</span><span class="txt">BROMMO IA</span></button>
  </nav><div class="sidefoot"><b>BROMMO PHARMA ERP 2.0</b><br>Gestão de farmácia privada<br>Moeda: Metical (MT)<br>Gestão farmacêutica<br><span class="connection-state">● Ligação Firebase</span></div>
 </aside>
 <main class="main">
@@ -421,6 +422,25 @@ Volte sempre."></textarea></div></div><button class="btn" onclick="saveSettings(
  <div class="card" style="max-width:900px;margin-bottom:16px"><h3>Novo lançamento contabilístico</h3><div class="formgrid"><div class="field"><label>Data</label><input type="date" id="jrDate"></div><div class="field"><label>Referência</label><input id="jrRef" placeholder="Ex.: MOV-001"></div><div class="field"><label>Descrição *</label><input id="jrDescription" placeholder="Descrição do movimento"></div><div class="field"><label>Conta a débito</label><select id="jrDebit"><option value="11">11 — Caixa</option><option value="12">12 — Bancos</option><option value="21">21 — Clientes</option><option value="31">31 — Mercadorias</option><option value="41">41 — Fornecedores</option><option value="51">51 — Capital</option><option value="61">61 — Vendas</option><option value="62">62 — Outros proveitos</option><option value="71">71 — Custo das mercadorias</option><option value="72">72 — Gastos operacionais</option></select></div><div class="field"><label>Conta a crédito</label><select id="jrCredit"><option value="61">61 — Vendas</option><option value="41">41 — Fornecedores</option><option value="11">11 — Caixa</option><option value="12">12 — Bancos</option><option value="21">21 — Clientes</option><option value="31">31 — Mercadorias</option><option value="51">51 — Capital</option><option value="62">62 — Outros proveitos</option><option value="71">71 — Custo das mercadorias</option><option value="72">72 — Gastos operacionais</option></select></div><div class="field"><label>Valor (MT) *</label><input type="number" min="0.01" step="0.01" id="jrAmount" placeholder="0,00"></div></div><button class="btn" onclick="saveJournalEntry()">Guardar lançamento</button></div>
  <div class="grid stats" id="journalStats"></div>
  <div class="tablewrap"><table><thead><tr><th>Data</th><th>Referência</th><th>Descrição</th><th>Conta débito</th><th>Conta crédito</th><th>Débito</th><th>Crédito</th><th>Acção</th></tr></thead><tbody id="journalTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-ia">
+ <div class="card" style="max-width:1000px;margin:0 auto">
+  <div class="sectionhead"><div><h2>✦ BROMMO IA</h2><p class="hint">Assistente de consulta e análise do BROMMO PHARMA. Não executa operações.</p></div><span class="badge blue">Somente leitura</span></div>
+  <div class="notice">A IA consulta apenas os dados que o seu perfil Firebase tem autorização para ler. Funcionários não recebem os módulos financeiros e administrativos.</div>
+  <div class="field"><label for="brommoAiEndpoint">Endereço do Worker BROMMO IA</label><div class="row"><input id="brommoAiEndpoint" type="url" placeholder="https://brommo-ia.seu-subdominio.workers.dev" style="flex:1;min-width:220px"><button class="btn light" type="button" onclick="saveBrommoAIEndpoint()">Guardar endereço</button></div><small class="hint">Introduza o endereço base do Worker publicado no Cloudflare. Não inclua /api/ia/chat.</small></div>
+  <div id="brommoAiStatus" class="hint" style="margin:8px 0 12px">Configure o endereço do Worker para começar.</div>
+  <div id="brommoAiMessages" aria-live="polite" style="height:min(48vh,480px);min-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#f8fafc;padding:14px;margin-bottom:12px">
+   <div class="empty">Olá! Sou o BROMMO IA. Posso ajudar a analisar vendas, stock, produtos e indicadores disponíveis no seu perfil.</div>
+  </div>
+  <div class="quick-picks">
+   <button type="button" onclick="brommoAIQuick('Resume as vendas e os pedidos registados.')">Resumo de vendas</button>
+   <button type="button" onclick="brommoAIQuick('Analisa o estado do stock e identifica produtos com pouca quantidade.')">Analisar stock</button>
+   <button type="button" onclick="brommoAIQuick('Quais são os produtos mais vendidos?')">Mais vendidos</button>
+  </div>
+  <div class="field"><label for="brommoAiInput">A sua pergunta</label><textarea id="brommoAiInput" rows="3" placeholder="Escreva a sua pergunta… (Ctrl + Enter para enviar)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();sendBrommoAI()}"></textarea></div>
+  <div class="row" style="justify-content:space-between"><small class="hint">Não introduza dados pessoais sensíveis de utentes.</small><div class="row"><button class="btn gray" type="button" onclick="clearBrommoAIHistory()">Limpar conversa</button><button class="btn" id="brommoAiSend" type="button" onclick="sendBrommoAI()">Enviar pergunta</button></div></div>
+ </div>
 </section>
 </main></div>
 
@@ -666,9 +686,9 @@ function persist(){inventoryState={checks:inventoryChecks,reports:inventoryRepor
   }
  }}
 function log(op,ref,qty,detail){const entry={date:brommoLocalDateTime(),op,ref,qty,user:currentUser?.name||'Sistema',detail,createdAt:brommoServerTimestamp()};audit.unshift(entry);localStorage.setItem('loja_audit',JSON.stringify(audit));if(fbAuth.currentUser&&isAdmin())fbDB.ref('data/auditEvents').push(entry).catch(e=>console.error('Falha ao registar auditoria',e));persist()}
-const pages={farmacia:['Painel da Farmácia','Indicadores farmacêuticos, lotes, validades e reposição.'],clientes:['Clientes','Cadastro e acompanhamento dos clientes.'],documentos:['Documentos comerciais','Orçamentos, proformas e documentos internos.'],contabilidade:['Contabilidade','Diário simplificado e lançamentos de débito e crédito.'],financeiro:['Gestão financeira','Livro de caixa, entradas, saídas e posição financeira.'],gastos:['Gastos e despesas','Registe e acompanhe as despesas operacionais.'],fecho:['Fecho do Dia','Conferência obrigatória da caixa e encerramento diário.'],vendas:['Frente de Caixa','Registe vendas e acompanhe os seus pedidos.'],pedidos:['Pedidos salvos','Consulte e retome vendas guardadas.'],produtos:['Medicamentos e Produtos','Catálogo farmacêutico com DCI, marca, dosagem, forma e regime de dispensa.'],estoque:['Inventário e Rastreabilidade de Lotes','Controlo de movimentos, níveis de stock e rastreabilidade de lotes.'],fornecedores:['Distribuidores & Compras','Compras, recepção de mercadoria, lotes e validades.'],funcionarios:['Funcionários','Gestão da equipa e dos acessos.'],relatorios:['Relatórios','Indicadores, desempenho e apuramento fiscal.'],auditoria:['Histórico & Auditoria','Consulte o registo das operações realizadas.'],definicoes:['Definições','Configure os dados da sua loja.']};
+const pages={ia:['BROMMO IA','Assistente inteligente de consulta e análise.'],farmacia:['Painel da Farmácia','Indicadores farmacêuticos, lotes, validades e reposição.'],clientes:['Clientes','Cadastro e acompanhamento dos clientes.'],documentos:['Documentos comerciais','Orçamentos, proformas e documentos internos.'],contabilidade:['Contabilidade','Diário simplificado e lançamentos de débito e crédito.'],financeiro:['Gestão financeira','Livro de caixa, entradas, saídas e posição financeira.'],gastos:['Gastos e despesas','Registe e acompanhe as despesas operacionais.'],fecho:['Fecho do Dia','Conferência obrigatória da caixa e encerramento diário.'],vendas:['Frente de Caixa','Registe vendas e acompanhe os seus pedidos.'],pedidos:['Pedidos salvos','Consulte e retome vendas guardadas.'],produtos:['Medicamentos e Produtos','Catálogo farmacêutico com DCI, marca, dosagem, forma e regime de dispensa.'],estoque:['Inventário e Rastreabilidade de Lotes','Controlo de movimentos, níveis de stock e rastreabilidade de lotes.'],fornecedores:['Distribuidores & Compras','Compras, recepção de mercadoria, lotes e validades.'],funcionarios:['Funcionários','Gestão da equipa e dos acessos.'],relatorios:['Relatórios','Indicadores, desempenho e apuramento fiscal.'],auditoria:['Histórico & Auditoria','Consulte o registo das operações realizadas.'],definicoes:['Definições','Configure os dados da sua loja.']};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-function showPage(p){if(!currentUser)return;if(!isAdmin()&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'].includes(p)){deny('Esta secção é exclusiva do administrador.');return;}const ep=currentUser?.permissions||{};if(!isAdmin()&&((p==='produtos'&&ep.products===false)||(p==='vendas'&&ep.sales===false)||(p==='estoque'&&ep.stock===false)||(p==='pedidos'&&ep.orders===false))){deny('O seu perfil não tem permissão para esta secção.');return;}if(p==='vendas'&&!checkDayCanSell())p='fecho';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');pageTitle.textContent=pages[p][0];pageSub.textContent=pages[p][1];if(p==='farmacia')renderPharmacyDashboard();if(p==='fecho')renderDayClose();if(p==='vendas'){renderSale();}if(p==='pedidos')renderOrders();if(p==='produtos')renderProducts();if(p==='estoque')renderStock();if(p==='fornecedores')renderSuppliers();if(p==='funcionarios')renderEmployees();if(p==='relatorios')renderReports();if(p==='auditoria')renderAudit();if(p==='clientes')renderClients();if(p==='documentos')renderDocuments();if(p==='contabilidade')renderJournal();if(p==='financeiro')renderFinance();if(p==='gastos')renderExpenses()}
+function showPage(p){if(!currentUser)return;if(!isAdmin()&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'].includes(p)){deny('Esta secção é exclusiva do administrador.');return;}const ep=currentUser?.permissions||{};if(!isAdmin()&&((p==='produtos'&&ep.products===false)||(p==='vendas'&&ep.sales===false)||(p==='estoque'&&ep.stock===false)||(p==='pedidos'&&ep.orders===false))){deny('O seu perfil não tem permissão para esta secção.');return;}if(p==='vendas'&&!checkDayCanSell())p='fecho';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');pageTitle.textContent=pages[p][0];pageSub.textContent=pages[p][1];if(p==='farmacia')renderPharmacyDashboard();if(p==='fecho')renderDayClose();if(p==='vendas'){renderSale();}if(p==='pedidos')renderOrders();if(p==='produtos')renderProducts();if(p==='estoque')renderStock();if(p==='fornecedores')renderSuppliers();if(p==='funcionarios')renderEmployees();if(p==='relatorios')renderReports();if(p==='auditoria')renderAudit();if(p==='clientes')renderClients();if(p==='documentos')renderDocuments();if(p==='contabilidade')renderJournal();if(p==='financeiro')renderFinance();if(p==='gastos')renderExpenses();if(p==='ia')renderBrommoAI()}
 
 function lotIsExpired(lot,today=brommoTodayISO()){return !!(lot&&lot.expiry&&lot.expiry<today)}
 function lotIsBlocked(lot,today=brommoTodayISO()){return ['bloqueado','quarentena','expirado'].includes(String(lot?.status||'').toLowerCase())||lotIsExpired(lot,today)}
@@ -1551,6 +1571,46 @@ function renderJournal(){if(jrDate&&!jrDate.value)jrDate.value=isoToday();const 
 function deleteJournalEntry(id){if(!isAdmin())return deny();const e=journalEntries.find(x=>x.id===id);if(!e||!confirm('Excluir este lançamento?'))return;journalEntries=journalEntries.filter(x=>x.id!==id);persist();log('Lançamento contabilístico excluído',e.reference||e.description,0,'');renderJournal()}
 function printJournal(){if(!isAdmin())return deny();renderJournal();const w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');w.document.write(`<html><head><title>Diário contabilístico BROMMO</title><style>body{font:12px Arial;padding:25px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;text-align:left}</style></head><body><h1>BROMMO — Diário simplificado</h1><p>Emitido em ${brommoLocalDateTime()}</p><table><tr><th>Data</th><th>Ref.</th><th>Descrição</th><th>Débito</th><th>Crédito</th><th>Valor</th></tr>${journalEntries.map(e=>`<tr><td>${escB(e.date)}</td><td>${escB(e.reference||'')}</td><td>${escB(e.description)}</td><td>${e.debit} — ${accountNames[e.debit]}</td><td>${e.credit} — ${accountNames[e.credit]}</td><td>${money(e.amount)}</td></tr>`).join('')}</table></body></html>`);w.document.close();w.print()}
 
+
+/* BROMMO IA — interface de consulta; histórico separado por UID no navegador. */
+function brommoAIEndpoint(){return String(localStorage.getItem('brommo_ia_endpoint')||'').trim().replace(/\\/$/,'');}
+function brommoAIHistoryKey(){return 'brommo_ia_history_'+String(currentUser?.uid||'anon');}
+function brommoAIHistory(){try{return JSON.parse(localStorage.getItem(brommoAIHistoryKey())||'[]').filter(x=>x&&['user','assistant'].includes(x.role));}catch(e){return [];}}
+function brommoAIEscape(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderBrommoAI(){
+ const endpoint=document.getElementById('brommoAiEndpoint'),host=document.getElementById('brommoAiMessages'),status=document.getElementById('brommoAiStatus');
+ if(!host)return;
+ if(endpoint)endpoint.value=brommoAIEndpoint();
+ const history=brommoAIHistory();
+ host.innerHTML=history.length?history.map(m=>'<div style="display:flex;justify-content:'+(m.role==='user'?'flex-end':'flex-start')+';margin:9px 0"><div style="max-width:88%;padding:10px 13px;border-radius:11px;background:'+(m.role==='user'?'#e8f1fb':'#fff')+';border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere"><b style="display:block;font-size:10px;color:#718096;margin-bottom:5px">'+(m.role==='user'?'Você':'BROMMO IA')+'</b>'+brommoAIEscape(m.content)+'</div></div>').join(''):'<div class="empty">Olá! Sou o BROMMO IA. Posso ajudar a analisar vendas, stock, produtos e indicadores disponíveis no seu perfil.</div>';
+ host.scrollTop=host.scrollHeight;
+ if(status)status.textContent=brommoAIEndpoint()?'Worker configurado. Aguardando a sua pergunta.':'Configure o endereço do Worker para começar.';
+}
+function saveBrommoAIEndpoint(){
+ const input=document.getElementById('brommoAiEndpoint'),raw=String(input?.value||'').trim();
+ if(!raw)return alert('Introduza o endereço do Worker.');
+ try{const u=new URL(raw);if(u.protocol!=='https:')throw new Error();localStorage.setItem('brommo_ia_endpoint',u.origin);if(input)input.value=u.origin;const s=document.getElementById('brommoAiStatus');if(s)s.textContent='Endereço guardado. Pode testar enviando uma pergunta.';}catch(e){alert('Endereço inválido. Use um endereço HTTPS do Cloudflare Worker.');}
+}
+function clearBrommoAIHistory(){if(!confirm('Limpar o histórico desta conversa neste dispositivo?'))return;localStorage.removeItem(brommoAIHistoryKey());renderBrommoAI();}
+function brommoAIQuick(text){const input=document.getElementById('brommoAiInput');if(input){input.value=text;input.focus();}}
+async function sendBrommoAI(){
+ const input=document.getElementById('brommoAiInput'),button=document.getElementById('brommoAiSend'),status=document.getElementById('brommoAiStatus');
+ const message=String(input?.value||'').trim(),endpoint=brommoAIEndpoint();
+ if(!currentUser||!fbAuth.currentUser)return alert('Inicie sessão no BROMMO.');
+ if(!endpoint)return alert('Configure primeiro o endereço do Worker BROMMO IA.');
+ if(!message)return;
+ const history=brommoAIHistory();history.push({role:'user',content:message});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(history.slice(-30)));
+ input.value='';button.disabled=true;button.textContent='A consultar…';if(status)status.textContent='A consultar os dados autorizados…';renderBrommoAI();
+ try{
+  const token=await fbAuth.currentUser.getIdToken();
+  const response=await fetch(endpoint+'/api/ia/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,history:history.slice(-9)})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Não foi possível contactar a IA.');
+  const updated=brommoAIHistory();updated.push({role:'assistant',content:String(data.answer||'Sem resposta.')});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(updated.slice(-30)));
+  if(status)status.textContent='Resposta recebida · modo somente leitura.';
+ }catch(e){const updated=brommoAIHistory();updated.push({role:'assistant',content:'Não foi possível concluir a consulta: '+(e.message||'Erro de ligação')});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(updated.slice(-30)));if(status)status.textContent='Falha na consulta. Verifique o Worker e a ligação.';}
+ finally{button.disabled=false;button.textContent='Enviar pergunta';renderBrommoAI();}
+}
+
 </script><style>
 
 /* BROMMO PHARMA 2.0 — UNIFICAÇÃO VISUAL GLOBAL (Painel 1) */
@@ -1634,6 +1694,9 @@ hr{border:0!important;border-top:1px solid #e4ebf1!important}
 .pharmacy-panel-content[hidden]{display:none!important}
 .pharmacy-panel-content{min-width:0}
 @media(max-width:620px){.pharmacy-panel-tabs{grid-template-columns:1fr}.pharmacy-panel-tab{padding:12px}}
+
+#page-ia .quick-picks{margin:8px 0 12px}#page-ia textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;resize:vertical}#page-ia .field input{border:1px solid var(--line);border-radius:8px;padding:10px}
+@media(max-width:620px){#page-ia .row{align-items:stretch}#page-ia .row button{white-space:nowrap}}
 </style>
 
 </body></html>
