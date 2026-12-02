@@ -6,12 +6,21 @@ function reply(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "authorization,content-type", "access-control-allow-methods": "GET,POST,OPTIONS" } });
 }
 async function userFromToken(token, env) {
+  if (!env.FIREBASE_WEB_API_KEY) throw new Error("Configuração Firebase incompleta no Worker (FIREBASE_WEB_API_KEY).");
   const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + env.FIREBASE_WEB_API_KEY, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ idToken: token })
   });
-  if (!r.ok) throw new Error("Sessão Firebase inválida ou expirada.");
-  const j = await r.json(); const u = j.users?.[0];
-  if (!u?.localId) throw new Error("Utilizador não autenticado.");
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const code = String(j.error?.message || "FIREBASE_AUTH_ERROR").slice(0, 120);
+    console.error("Firebase accounts:lookup rejeitou o token:", code);
+    if (code === "API_KEY_INVALID" || code === "INVALID_API_KEY") throw new Error("A chave Firebase configurada no Worker é inválida. Confirme FIREBASE_WEB_API_KEY.");
+    if (code === "TOKEN_EXPIRED" || code === "INVALID_ID_TOKEN" || code === "USER_NOT_FOUND") throw new Error("O Firebase rejeitou o ID token (" + code + "). Atualize a sessão e tente novamente.");
+    if (code === "USER_DISABLED") throw new Error("A conta Firebase está desactivada.");
+    throw new Error("Falha na validação Firebase: " + code);
+  }
+  const u = j.users?.[0];
+  if (!u?.localId) throw new Error("Firebase não devolveu um utilizador autenticado.");
   return { uid: u.localId, email: u.email || "" };
 }
 async function readData(env, token, node) {
