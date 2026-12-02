@@ -1573,7 +1573,7 @@ function printJournal(){if(!isAdmin())return deny();renderJournal();const w=wind
 
 
 /* BROMMO IA — interface de consulta; histórico separado por UID no navegador. */
-function brommoAIEndpoint(){return String(localStorage.getItem('brommo_ia_endpoint')||'').trim().replace(/\\/$/,'');}
+function brommoAIEndpoint(){const v=String(localStorage.getItem('brommo_ia_endpoint')||'').trim();return v.endsWith('/')?v.slice(0,-1):v;}
 function brommoAIHistoryKey(){return 'brommo_ia_history_'+String(currentUser?.uid||'anon');}
 function brommoAIHistory(){try{return JSON.parse(localStorage.getItem(brommoAIHistoryKey())||'[]').filter(x=>x&&['user','assistant'].includes(x.role));}catch(e){return [];}}
 function brommoAIEscape(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
