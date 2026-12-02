@@ -22,6 +22,8 @@ async function readData(env, token, node) {
 }
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    if (env.APP_ORIGIN && origin && origin !== env.APP_ORIGIN) return reply({ error: "Origem não autorizada." }, 403);
     if (request.method === "OPTIONS") return reply({});
     const url = new URL(request.url);
     if (url.pathname === "/api/ia/health") return reply({ service: "BROMMO IA", status: "online", mode: "read-only" });
