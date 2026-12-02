@@ -31,12 +31,17 @@ export default {
       const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
       if (!token) return reply({ error: "Inicie sessão no BROMMO." }, 401);
       const user = await userFromToken(token, env);
+      const profileUrl = env.FIREBASE_DATABASE_URL.replace(/\\/$/, "") + "/userProfiles/" + encodeURIComponent(user.uid) + ".json?auth=" + encodeURIComponent(token);
+      const profileResponse = await fetch(profileUrl);
+      const profile = profileResponse.ok ? await profileResponse.json() : null;
+      if (user.uid !== ADMIN_UID && (!profile || profile.active !== true)) return reply({ error: "Perfil BROMMO inactivo ou sem autorização." }, 403);
       if (!env.OPENAI_API_KEY) return reply({ error: "Configure o segredo OPENAI_API_KEY no Cloudflare." }, 503);
       const body = await request.json();
       const message = String(body.message || "").trim();
       if (!message || message.length > 5000) return reply({ error: "Pergunta vazia ou demasiado longa." }, 400);
       const admin = user.uid === ADMIN_UID;
-      const nodes = admin ? [...NODES, ...ADMIN_ONLY] : NODES;
+      const permissions = profile?.permissions || { products: true, sales: true, stock: true, orders: true };
+      const nodes = admin ? [...NODES, ...ADMIN_ONLY] : NODES.filter(node => node === "products" ? permissions.products !== false : node === "orders" ? permissions.orders !== false : permissions.stock !== false);
       const data = {};
       for (const node of nodes) {
         const value = await readData(env, token, node);
