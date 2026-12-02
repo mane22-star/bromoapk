@@ -2,9 +2,12 @@
 
 Esta integração está numa branch separada e não altera a versão principal do BROMMO.
 
+**Endereço público do BROMMO:** https://mane22-star.github.io/bromoapk/
+**Origem permitida no Worker:** https://mane22-star.github.io
+
 ## Incluído
 - `worker.js`: Cloudflare Worker separado.
-- `wrangler.toml`: configuração do Firebase e modelo OpenAI.
+- `wrangler.toml`: configuração do Firebase, modelo OpenAI e origem exacta do GitHub Pages.
 - Painel de conversa adicionado ao `index.html`.
 - Histórico local separado por UID Firebase.
 - Autenticação por Firebase ID token.
@@ -16,16 +19,15 @@ Esta integração está numa branch separada e não altera a versão principal d
 ## Publicar o Worker no Cloudflare
 1. Crie um Worker novo chamado `brommo-ia`. Não substitua o Worker que publica o BROMMO.
 2. Publique o conteúdo de `ia/worker.js` como código do Worker.
-3. Configure as variáveis `FIREBASE_DATABASE_URL`, `FIREBASE_WEB_API_KEY` e `OPENAI_MODEL`, conforme `ia/wrangler.toml`.
-4. No painel do Worker, crie a variável `APP_ORIGIN` com o domínio HTTPS exacto onde o BROMMO está publicado (por exemplo, `https://farmacia.seudominio.co.mz`). Não deixe o exemplo literal.
-5. Configure a chave OpenAI como segredo, nunca como variável pública:
+3. Configure as variáveis conforme `ia/wrangler.toml`, incluindo `APP_ORIGIN=https://mane22-star.github.io`.
+4. Configure a chave OpenAI como segredo, nunca como variável pública:
    ```sh
    npx wrangler secret put OPENAI_API_KEY
    ```
-6. Guarde e publique o Worker. O endpoint de saúde é `GET /api/ia/health`.
+5. Guarde e publique o Worker. O endpoint de saúde é `GET /api/ia/health`.
 
 ## Ligar o painel BROMMO
-1. Abra o BROMMO e entre com a sua conta Firebase.
+1. Abra https://mane22-star.github.io/bromoapk/ e entre com a sua conta Firebase.
 2. Abra **BROMMO IA** no menu lateral.
 3. No campo de endereço, introduza apenas o endereço base do Worker, por exemplo `https://brommo-ia.seu-subdominio.workers.dev`.
 4. Clique em **Guardar endereço** e envie uma pergunta de teste.
