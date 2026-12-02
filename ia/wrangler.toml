@@ -6,4 +6,4 @@ compatibility_date = "2026-12-02"
 FIREBASE_DATABASE_URL = "https://brommo-a6fed-default-rtdb.firebaseio.com"
 FIREBASE_WEB_API_KEY = "AIzaSyDUpcaoxnc3eKH_27_nDcnWOcaWzdL6IGA"
 OPENAI_MODEL = "gpt-4o-mini"
-# Defina APP_ORIGIN no painel Cloudflare com o domínio HTTPS exacto do BROMMO.
+APP_ORIGIN = "https://mane22-star.github.io"
