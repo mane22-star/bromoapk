@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -465,7 +465,7 @@ async function loadCloudData(){
  for(const [node,key] of Object.entries(keys)){
   const snap=await fbDB.ref('data/'+node).once('value');
   if(Object.prototype.hasOwnProperty.call(brommoFirebaseDataReady,node))brommoFirebaseDataReady[node]=snap.exists();
-  let value=snap.exists()?snap.val():defaults[node];
+  let value=snap.exists()?snap.val():(node==='products'?(JSON.parse(localStorage.getItem(key)||'[]')||[]):defaults[node]);
   if(snap.exists()&&['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(node)&&!Array.isArray(value))value=Object.values(value||{});
   localStorage.setItem(key,JSON.stringify(value));
  }
@@ -504,7 +504,23 @@ function startCloudRealtimeSync(){
   const ref=fbDB.ref('data/'+node);brommoRealtimeRefs.push(ref);
   ref.on('value',snap=>{
    if(Object.prototype.hasOwnProperty.call(brommoFirebaseDataReady,node))brommoFirebaseDataReady[node]=snap.exists();
-   if(!snap.exists()){const empty=['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(variable)?[]:(variable==='inventoryState'?{checks:{},reports:[]}:(variable==='settings'||variable==='dayState'?{}:null));if(variable==='products')products=[];else if(variable==='orders')orders=[];else if(variable==='movements')movements=[];else if(variable==='suppliers')suppliers=[];else if(variable==='purchases')purchases=[];else if(variable==='expenses')expenses=[];else if(variable==='financeMoves')financeMoves=[];else if(variable==='clients')clients=[];else if(variable==='commercialDocs')commercialDocs=[];else if(variable==='journalEntries')journalEntries=[];else if(variable==='inventoryState'){inventoryState=empty;inventoryChecks={};inventoryReports=[];}else if(variable==='settings')loadSettings();if(empty!==null)localStorage.setItem(key,JSON.stringify(empty));refreshVisibleCloudData(variable);setCloudConnectionState(variable==='products'?'● Catálogo de produtos não encontrado no Firebase':'● Firebase ligado; sem registos em '+node);return;}
+   if(!snap.exists()){
+     if(variable==='products'){
+      // Não apagar o catálogo local quando o nó ainda não existe no Firebase.
+      const localProducts=JSON.parse(localStorage.getItem(key)||'[]')||[];
+      if(!products.length&&localProducts.length)products=localProducts;
+      localStorage.setItem(key,JSON.stringify(products));
+      refreshVisibleCloudData(variable);
+      setCloudConnectionState('● Catálogo local preservado; ainda não existe no Firebase',true);
+      return;
+     }
+     const empty=['orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(variable)?[]:(variable==='inventoryState'?{checks:{},reports:[]}:(variable==='settings'||variable==='dayState'?{}:null));
+     if(variable==='orders')orders=[];else if(variable==='movements')movements=[];else if(variable==='suppliers')suppliers=[];else if(variable==='purchases')purchases=[];else if(variable==='expenses')expenses=[];else if(variable==='financeMoves')financeMoves=[];else if(variable==='clients')clients=[];else if(variable==='commercialDocs')commercialDocs=[];else if(variable==='journalEntries')journalEntries=[];else if(variable==='inventoryState'){inventoryState=empty;inventoryChecks={};inventoryReports=[];}else if(variable==='settings')loadSettings();
+     if(empty!==null)localStorage.setItem(key,JSON.stringify(empty));
+     refreshVisibleCloudData(variable);
+     setCloudConnectionState('● Firebase ligado; sem registos em '+node);
+     return;
+    }
    let value=snap.val();
    if(['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(variable)&&!Array.isArray(value))value=Object.values(value||{});
    localStorage.setItem(key,JSON.stringify(value));
@@ -584,7 +600,7 @@ async function handleBrommoAuthState(user){
 
 function applyPermissions(){const admin=isAdmin();document.querySelectorAll('.nav button').forEach(b=>{let p=b.dataset.page;b.style.display=(!admin&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade'].includes(p))?'none':''});document.querySelectorAll('[data-page=fecho]').forEach(b=>b.style.display='');document.querySelectorAll('#page-fecho #closeDayButton').forEach(b=>b.style.display=admin?'inline-flex':'none');document.querySelectorAll('[data-report]').forEach(b=>{b.style.display=(!admin&&['team','cash'].includes(b.dataset.report))?'none':''});document.querySelectorAll('#page-relatorios .sectionhead .btn.gray').forEach(b=>b.style.display=admin?'':'none');const recovery=document.getElementById('purchaseRecoveryButton');if(recovery)recovery.style.display=admin?'':'none';const register=document.getElementById('registerPurchaseButton');if(register)register.style.display='';document.querySelectorAll('#page-fornecedores button[onclick="openSupplier()"]').forEach(b=>b.style.display='');document.querySelectorAll('#page-estoque #moveType option').forEach(o=>{o.disabled=!admin&&o.value!=='Entrada'});}
 let cart=[],reportTab='overview',editingId=null;
-function persist(){inventoryState={checks:inventoryChecks,reports:inventoryReports};const data={products,orders,movements,suppliers,purchases,expenses,financeMoves,clients,commercialDocs,journalEntries,inventoryState};const keys={products:'loja_products',orders:'loja_orders',movements:'loja_moves',suppliers:'loja_suppliers',purchases:'loja_purchases',expenses:'loja_expenses',financeMoves:'loja_finance_moves',clients:'loja_clients',commercialDocs:'loja_commercial_docs',journalEntries:'loja_journal_entries',inventoryState:'loja_inventory_state'};for(const [k,v] of Object.entries(data)){localStorage.setItem(keys[k],JSON.stringify(v));if(fbAuth.currentUser)fbDB.ref('data/'+k).set(v).then(()=>setCloudConnectionState('● Dados sincronizados')).catch(e=>{console.error('Falha ao sincronizar '+k,e);setCloudConnectionState('● Falha ao sincronizar: '+(e.code||e.message||k),true);});}}
+function persist(){inventoryState={checks:inventoryChecks,reports:inventoryReports};const data={products,orders,movements,suppliers,purchases,expenses,financeMoves,clients,commercialDocs,journalEntries,inventoryState};const keys={products:'loja_products',orders:'loja_orders',movements:'loja_moves',suppliers:'loja_suppliers',purchases:'loja_purchases',expenses:'loja_expenses',financeMoves:'loja_finance_moves',clients:'loja_clients',commercialDocs:'loja_commercial_docs',journalEntries:'loja_journal_entries',inventoryState:'loja_inventory_state'};for(const [k,v] of Object.entries(data)){localStorage.setItem(keys[k],JSON.stringify(v));if(fbAuth.currentUser&&(k!=='products'||brommoFirebaseDataReady.products))fbDB.ref('data/'+k).set(v).then(()=>setCloudConnectionState('● Dados sincronizados')).catch(e=>{console.error('Falha ao sincronizar '+k,e);setCloudConnectionState('● Falha ao sincronizar: '+(e.code||e.message||k),true);});}}
 function log(op,ref,qty,detail){const entry={date:brommoLocalDateTime(),op,ref,qty,user:currentUser?.name||'Sistema',detail,createdAt:brommoServerTimestamp()};audit.unshift(entry);localStorage.setItem('loja_audit',JSON.stringify(audit));if(fbAuth.currentUser)fbDB.ref('data/auditEvents').push(entry).catch(e=>console.error('Falha ao registar auditoria',e));persist()}
 const pages={farmacia:['Painel da Farmácia','Indicadores farmacêuticos, lotes, validades e reposição.'],clientes:['Clientes','Cadastro e acompanhamento dos clientes.'],documentos:['Documentos comerciais','Orçamentos, proformas e documentos internos.'],contabilidade:['Contabilidade','Diário simplificado e lançamentos de débito e crédito.'],financeiro:['Gestão financeira','Livro de caixa, entradas, saídas e posição financeira.'],gastos:['Gastos e despesas','Registe e acompanhe as despesas operacionais.'],fecho:['Fecho do Dia','Conferência obrigatória da caixa e encerramento diário.'],vendas:['Frente de Caixa','Registe vendas e acompanhe os seus pedidos.'],pedidos:['Pedidos salvos','Consulte e retome vendas guardadas.'],produtos:['Medicamentos e Produtos','Catálogo farmacêutico com DCI, marca, dosagem, forma e regime de dispensa.'],estoque:['Inventário e Rastreabilidade de Lotes','Controlo de movimentos, níveis de stock e rastreabilidade de lotes.'],fornecedores:['Distribuidores & Compras','Compras, recepção de mercadoria, lotes e validades.'],funcionarios:['Funcionários','Gestão da equipa e dos acessos.'],relatorios:['Relatórios','Indicadores, desempenho e apuramento fiscal.'],auditoria:['Histórico & Auditoria','Consulte o registo das operações realizadas.'],definicoes:['Definições','Configure os dados da sua loja.']};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
@@ -884,6 +900,9 @@ function saveProduct(){
   if(products.some(item=>String(item.code).trim()===code&&String(item.id)!==String(editingId))){alert('Este código já existe.');return;}
   const obj={...existing,id:editingId||Date.now(),name,code,cat,price,stock,min:Number(document.getElementById('fMin').value||0),cost,expiry:expiryValue,supplier:document.getElementById('fSupplier').value,unit:document.getElementById('fUnit').value,icon:document.getElementById('fIcon').value||existing.icon||'💊',dci:document.getElementById('fDci')?.value.trim()||'',brand:document.getElementById('fBrand')?.value.trim()||'',strength:document.getElementById('fStrength')?.value.trim()||'',form:document.getElementById('fForm')?.value||'',prescription:document.getElementById('fPrescription')?.value||'Não',rxClass:document.getElementById('fRxClass')?.value||'Normal',registration:document.getElementById('fReg')?.value.trim()||'',barcode:document.getElementById('fBarcode')?.value.trim()||existing.barcode||'',therapeuticClass:document.getElementById('fTherapeutic')?.value.trim()||existing.therapeuticClass||'',lots:Array.isArray(existing.lots)?existing.lots:[]};
   if(editingId){const index=products.findIndex(item=>String(item.id)===String(editingId));products[index]=obj;}else{products.push(obj);}if(stock!==oldStock){const delta=stock-oldStock,now=brommoLocalDateTime();movements.unshift({date:now,product:name,type:'Ajuste manual de stock',qty:delta,after:stock,note:'Correcção da quantidade física no cadastro do produto'});if(delta>0){obj.lots=obj.lots||[];obj.lots.push({lotNumber:'AJUSTE-MANUAL',qty:delta,remainingQty:delta,expiry:'',cost,source:'Ajuste manual',supplier:'',condition:'Quantidade sem lote identificado',status:'não identificado'});}else if(delta<0){let remove=-delta;for(const lot of (obj.lots||[]).slice().sort((a,b)=>String(a.expiry||'9999').localeCompare(String(b.expiry||'9999')))){let available=Number(lot.remainingQty??lot.qty??0),take=Math.min(available,remove);lot.remainingQty=available-take;remove-=take;if(remove<=0)break;}}}
+  // A gravação explícita de um produto autoriza a criação inicial de data/products.
+  // O catálogo local nunca é enviado automaticamente apenas por abrir/iniciar a aplicação.
+  if(fbAuth.currentUser&&!brommoFirebaseDataReady.products)brommoFirebaseDataReady.products=true;
   persist();
   log(editingId?'Edição de produto':'Cadastro de produto',name,0,`Código ${code} · Custo ${money(cost)} · Venda ${money(price)} · Stock preservado em ${stock}`);
   closeModal();renderProducts();renderSale();renderStock();
