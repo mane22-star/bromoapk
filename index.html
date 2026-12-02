@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -218,8 +218,39 @@ hr{border:0;border-top:1px solid #e4ebf1!important}
 @media(max-width:420px){.stats{grid-template-columns:1fr!important}.user{display:none!important}}
 
 </style>
+<style>
+.auth-screen{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(135deg,#102a21,#183d2e 55%,#eaf2ed)}
+.auth-card{width:min(430px,100%);padding:34px;background:#fff;border:1px solid #dce8df;border-radius:20px;box-shadow:0 24px 80px #071b1238;display:flex;flex-direction:column}
+.auth-logo{width:52px;height:52px;border-radius:15px;background:#168348;color:#fff;display:grid;place-items:center;font-size:28px;font-weight:900;margin-bottom:18px}
+.auth-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#168348}
+.auth-card h1{font-size:21px;margin:7px 0 5px;color:#1d3025}
+.auth-card p{font-size:13px;color:#748078;margin:0 0 22px;line-height:1.5}
+.auth-card label{font-size:12px;font-weight:750;color:#4f5d54;margin:0 0 7px}
+.auth-card input{width:100%;padding:12px;border:1px solid #d8e3dc;border-radius:9px;margin-bottom:16px;outline:none}
+.auth-card input:focus{border-color:#55a978;box-shadow:0 0 0 3px #15944718}
+.auth-submit{width:100%;padding:13px;margin-top:3px}
+.auth-error{min-height:18px;color:#bd3434;font-size:12px;margin:-5px 0 10px}
+.auth-foot{text-align:center;color:#7c8980;font-size:11px;line-height:1.8;margin-top:18px}
+body:not(.authenticated) .app{display:none!important}
+body.authenticated .auth-screen{display:none!important}
+@media(max-width:520px){.auth-card{padding:26px 22px}}
+</style>
 </head>
 <body>
+<div class="auth-screen" id="authScreen" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <form class="auth-card" onsubmit="event.preventDefault();loginBrommo();">
+  <div class="auth-logo">B</div><div class="auth-kicker">GESTÃO FARMACÊUTICA</div>
+  <h1 id="authTitle">BROMMO PHARMA ERP 2.0</h1>
+  <p>Entre com a sua conta autorizada para aceder aos dados da farmácia.</p>
+  <label for="authUser">Email ou nome de utilizador</label>
+  <input id="authUser" type="text" autocomplete="username" placeholder="Email ou utilizador" required>
+  <label for="authPass">Palavra-passe</label>
+  <input id="authPass" type="password" autocomplete="current-password" placeholder="A sua palavra-passe" required>
+  <div id="authError" class="auth-error" role="alert"></div>
+  <button class="btn auth-submit" id="loginButton" type="submit">Entrar no BROMMO</button>
+  <div class="auth-foot"><span class="connection-state">● Aguardando autenticação Firebase</span><br>Ligação segura através do Firebase</div>
+ </form>
+</div>
 <div class="app">
 <aside class="sidebar">
  <div class="brand"><div class="logo">B</div><span>BROMMO <small style="display:block;font-size:9px;letter-spacing:2px;color:#a9c3dc">PHARMA ERP 2.0</small></span></div>
@@ -244,7 +275,7 @@ hr{border:0;border-top:1px solid #e4ebf1!important}
  </nav><div class="sidefoot"><b>BROMMO PHARMA ERP 2.0</b><br>Gestão de farmácia privada<br>Moeda: Metical (MT)<br>Gestão farmacêutica<br><span class="connection-state">● Ligação Firebase</span></div>
 </aside>
 <main class="main">
-<header class="top"><div class="title"><h1 id="pageTitle">Painel da Farmácia</h1><p id="pageSub">Gestão clínica-operacional, comercial e financeira da farmácia.</p></div><div class="user"><div class="avatar" id="sessionAvatar">B</div><div class="who"><b id="sessionName">Acesso</b><div class="hint" id="sessionRole">Sessão</div></div><span class="btn gray" style="cursor:default">Pré-visualização</span></div></header>
+<header class="top"><div class="title"><h1 id="pageTitle">Painel da Farmácia</h1><p id="pageSub">Gestão clínica-operacional, comercial e financeira da farmácia.</p></div><div class="user"><div class="avatar" id="sessionAvatar">B</div><div class="who"><b id="sessionName">Acesso</b><div class="hint" id="sessionRole">Sessão</div></div><button class="btn gray" type="button" onclick="logoutBrommo()">Terminar sessão</button></div></header>
 
 <section class="page" id="page-farmacia">
  <div class="notice" style="margin-bottom:14px"><b>Painel de controlo farmacêutico</b> — acompanhe o desempenho comercial e a gestão farmacêutica numa única área.</div>
@@ -398,7 +429,7 @@ const seed=[
  ['Vitamina C 500 mg','MED-0016','Vitaminas e suplementos',4,160,20,'💊','Ácido ascórbico','Genérico','500 mg','Comprimido','Confirmar']
 ];
 let brommoFirebaseDataReady={products:false,orders:false,movements:false};
-let products=JSON.parse(localStorage.getItem('loja_products')||'null')||seed.map((p,i)=>({id:i+1,name:p[0],code:p[1],cat:p[2],price:p[3],stock:p[4],min:p[5],icon:p[6],cost:Number((p[3]*.62).toFixed(2)),expiry:'',supplier:'Distribuidor de demonstração',unit:p[10]==='Material'?'Unidade':'Unidade',dci:p[7],brand:p[8],strength:p[9],form:p[10],prescription:p[11],lots:[{lotNumber:'Lote não informado / legado',qty:p[4],remainingQty:p[4],expiry:'',cost:Number((p[3]*.62).toFixed(2)),source:'Stock inicial — lote e validade por confirmar',status:'não identificado'}]}));
+let products=JSON.parse(localStorage.getItem('loja_products')||'null')||[];
 // Migração não destrutiva: acrescenta metadados farmacêuticos ausentes aos produtos antigos, sem apagar registos.
 products.forEach(p=>{p.dci=p.dci||'';p.brand=p.brand||'Genérico';p.strength=p.strength||'';p.form=p.form||'Outro';p.prescription=p.prescription||'Confirmar';p.lots=Array.isArray(p.lots)?p.lots:[];if(!p.lots.length&&Number(p.stock||0)>0)p.lots.push({lotNumber:'Lote não informado / legado',qty:Number(p.stock),remainingQty:Number(p.stock),expiry:'',cost:Number(p.cost||0),source:'Stock legado — lote e validade por confirmar',status:'não identificado'});p.lots.forEach(l=>{l.status=l.status||((l.expiry&&l.expiry<brommoTodayISO())?'expirado':'válido');l.lotNumber=l.lotNumber||'Lote não informado / legado';});});
 // Substitui exclusivamente o catálogo de demonstração antigo de mercearia; qualquer catálogo personalizado é preservado.
@@ -413,7 +444,7 @@ let employees=JSON.parse(localStorage.getItem('loja_employees')||'null')||[{name
 let currentUser=null;
 let adminApprovalUntil=0;
 let employeeDirectory={};
-function isAdmin(){return !!(window.BROMMO_PREVIEW_MODE || (currentUser&&(currentUser.role==='admin'||Date.now()<adminApprovalUntil)))}
+function isAdmin(){return !!(currentUser&&(currentUser.role==='admin'||Date.now()<adminApprovalUntil))}
 function deny(msg='Não tem permissão para executar esta operação.'){
   window.permissionMessage=msg;
   openModal(`<div style="text-align:center"><div style="font-size:34px">🔒</div><h2>Não tem permissão</h2><p class="sub">${String(msg).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><p style="font-weight:600;margin:12px 0 8px">Contacte o administrador para autorizar esta operação.</p><div class="field" style="text-align:left"><label>Código do administrador</label><input id="adminApprovalCode" type="password" autocomplete="off" placeholder="Introduza o código do administrador" onkeydown="if(event.key==='Enter')authorizeAdminAction()"></div><p id="adminApprovalError" style="color:#c33;font-size:13px"></p><div class="modalfoot"><button class="btn gray" onclick="closeModal()">Cancelar</button><button class="btn" onclick="authorizeAdminAction()">Autorizar</button></div></div>`);
@@ -426,21 +457,54 @@ async function authorizeAdminAction(){
   adminApprovalUntil=Date.now()+15000;log('Autorização administrativa',currentUser?.name||'Utilizador',0,'Autorização concedida por '+currentUser.name+' para operação restrita');closeModal();alert('Autorização concedida. Volte a tocar na função que pretende executar dentro dos próximos 15 segundos.');
 }
 function usernameToEmail(username){const value=String(username||'').trim().toLowerCase();if(value.includes('@'))return value;const clean=value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');return clean+'@brommo.app';}
-async function loadEmployeeDirectory(){const field=document.getElementById('authUser');if(field){field.value='paulomanejo@brommo.app';}employeeDirectory={paulomanejo:{name:'Paulo Manejo',username:'paulomanejo@brommo.app',active:true,role:'Administrador'}};employees=Object.values(employeeDirectory);try{const snap=await fbDB.ref('publicEmployees').once('value');const cloud=snap.val()||{};if(cloud&&Object.keys(cloud).length){employeeDirectory=cloud;employees=Object.values(cloud).filter(x=>x&&x.active!==false);}}catch(e){console.warn('Directório público indisponível; o acesso por email continua disponível.',e);}}
-async function loadCloudData(){const keys={products:'loja_products',orders:'loja_orders',movements:'loja_moves',suppliers:'loja_suppliers',purchases:'loja_purchases',expenses:'loja_expenses',financeMoves:'loja_finance_moves',clients:'loja_clients',commercialDocs:'loja_commercial_docs',journalEntries:'loja_journal_entries',inventoryState:'loja_inventory_state',dayState:'loja_day_state',settings:'loja_settings'};if(isAdmin()){keys.audit='loja_audit';keys.dayClosures='loja_day_closures';}for(const [node,key] of Object.entries(keys)){const snap=await fbDB.ref('data/'+node).once('value');if(Object.prototype.hasOwnProperty.call(brommoFirebaseDataReady,node))brommoFirebaseDataReady[node]=snap.exists();if(snap.exists()){const v=snap.val();localStorage.setItem(key,JSON.stringify(v));}else if(isAdmin()&&node!=='products'){const raw=localStorage.getItem(key);if(raw!==null){let val;try{val=JSON.parse(raw)}catch{val=null}if(val!==null)await fbDB.ref('data/'+node).set(val);}}}
-products=JSON.parse(localStorage.getItem('loja_products')||'null')||products;orders=JSON.parse(localStorage.getItem('loja_orders')||'[]');movements=JSON.parse(localStorage.getItem('loja_moves')||'[]');suppliers=JSON.parse(localStorage.getItem('loja_suppliers')||'[]');purchases=JSON.parse(localStorage.getItem('loja_purchases')||'[]');expenses=JSON.parse(localStorage.getItem('loja_expenses')||'[]');financeMoves=JSON.parse(localStorage.getItem('loja_finance_moves')||'[]');clients=JSON.parse(localStorage.getItem('loja_clients')||'[]');commercialDocs=JSON.parse(localStorage.getItem('loja_commercial_docs')||'[]');journalEntries=JSON.parse(localStorage.getItem('loja_journal_entries')||'[]');inventoryState=JSON.parse(localStorage.getItem('loja_inventory_state')||'null')||{checks:{},reports:[]};inventoryChecks=inventoryState.checks||{};inventoryReports=inventoryState.reports||[];if(isAdmin()){const aSnap=await fbDB.ref('data/auditEvents').limitToLast(1500).once('value');audit=Object.values(aSnap.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));localStorage.setItem('loja_audit',JSON.stringify(audit));}else{audit=[];}employees=Object.values(employeeDirectory).filter(x=>x&&x.active!==undefined);loadSettings();fillCats();renderSale();}
+async function loadEmployeeDirectory(){employeeDirectory={paulomanejo:{name:'Paulo Manejo',username:'paulomanejo@brommo.app',active:true,role:'Administrador'}};employees=Object.values(employeeDirectory);try{const snap=await fbDB.ref('publicEmployees').once('value');const cloud=snap.val()||{};if(cloud&&Object.keys(cloud).length){employeeDirectory=cloud;employees=Object.values(cloud).filter(x=>x&&x.active!==false);}}catch(e){console.warn('Directório público indisponível; o acesso por email continua disponível.',e);}}
+async function loadCloudData(){
+ const defaults={products:[],orders:[],movements:[],suppliers:[],purchases:[],expenses:[],financeMoves:[],clients:[],commercialDocs:[],journalEntries:[],inventoryState:{checks:{},reports:[]},dayState:{},settings:{},audit:[],dayClosures:[]};
+ const keys={products:'loja_products',orders:'loja_orders',movements:'loja_moves',suppliers:'loja_suppliers',purchases:'loja_purchases',expenses:'loja_expenses',financeMoves:'loja_finance_moves',clients:'loja_clients',commercialDocs:'loja_commercial_docs',journalEntries:'loja_journal_entries',inventoryState:'loja_inventory_state',dayState:'loja_day_state',settings:'loja_settings'};
+ if(isAdmin()){keys.audit='loja_audit';keys.dayClosures='loja_day_closures';}
+ for(const [node,key] of Object.entries(keys)){
+  const snap=await fbDB.ref('data/'+node).once('value');
+  if(Object.prototype.hasOwnProperty.call(brommoFirebaseDataReady,node))brommoFirebaseDataReady[node]=snap.exists();
+  let value=snap.exists()?snap.val():defaults[node];
+  if(snap.exists()&&['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(node)&&!Array.isArray(value))value=Object.values(value||{});
+  localStorage.setItem(key,JSON.stringify(value));
+ }
+ products=JSON.parse(localStorage.getItem('loja_products')||'[]')||[];
+ orders=JSON.parse(localStorage.getItem('loja_orders')||'[]')||[];
+ movements=JSON.parse(localStorage.getItem('loja_moves')||'[]')||[];
+ suppliers=JSON.parse(localStorage.getItem('loja_suppliers')||'[]')||[];
+ purchases=JSON.parse(localStorage.getItem('loja_purchases')||'[]')||[];
+ expenses=JSON.parse(localStorage.getItem('loja_expenses')||'[]')||[];
+ financeMoves=JSON.parse(localStorage.getItem('loja_finance_moves')||'[]')||[];
+ clients=JSON.parse(localStorage.getItem('loja_clients')||'[]')||[];
+ commercialDocs=JSON.parse(localStorage.getItem('loja_commercial_docs')||'[]')||[];
+ journalEntries=JSON.parse(localStorage.getItem('loja_journal_entries')||'[]')||[];
+ inventoryState=JSON.parse(localStorage.getItem('loja_inventory_state')||'null')||{checks:{},reports:[]};
+ inventoryChecks=inventoryState.checks||{};inventoryReports=inventoryState.reports||[];
+ dayState=JSON.parse(localStorage.getItem('loja_day_state')||'{}')||{};
+ if(isAdmin()){
+  const aSnap=await fbDB.ref('data/auditEvents').limitToLast(1500).once('value');
+  audit=Object.values(aSnap.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  localStorage.setItem('loja_audit',JSON.stringify(audit));
+ }else{audit=[];}
+ employees=Object.values(employeeDirectory).filter(x=>x&&x.active!==undefined);
+ loadSettings();fillCats();renderSale();
+ if(!brommoFirebaseDataReady.products)setCloudConnectionState('● Firebase ligado; catálogo ainda não encontrado',true);
+}
+
 
 // Sincronização em tempo real: mantém os outros dispositivos actualizados sem exigir novo login.
-let brommoRealtimeStarted=false;
+let brommoRealtimeStarted=false;let brommoRealtimeRefs=[];
 function setCloudConnectionState(message,isError=false){document.querySelectorAll('.connection-state').forEach(el=>{el.textContent=message;el.style.color=isError?'#ff9b9b':'#75c99b';});}
 function startCloudRealtimeSync(){
  if(brommoRealtimeStarted||!fbAuth.currentUser)return;
  brommoRealtimeStarted=true;
  const specs={products:['products','loja_products'],orders:['orders','loja_orders'],movements:['movements','loja_moves'],suppliers:['suppliers','loja_suppliers'],purchases:['purchases','loja_purchases'],expenses:['expenses','loja_expenses'],financeMoves:['financeMoves','loja_finance_moves'],clients:['clients','loja_clients'],commercialDocs:['commercialDocs','loja_commercial_docs'],journalEntries:['journalEntries','loja_journal_entries'],inventoryState:['inventoryState','loja_inventory_state'],dayState:['dayState','loja_day_state'],settings:['settings','loja_settings']};
  Object.entries(specs).forEach(([node,[variable,key]])=>{
-  fbDB.ref('data/'+node).on('value',snap=>{
+  const ref=fbDB.ref('data/'+node);brommoRealtimeRefs.push(ref);
+  ref.on('value',snap=>{
    if(Object.prototype.hasOwnProperty.call(brommoFirebaseDataReady,node))brommoFirebaseDataReady[node]=snap.exists();
-   if(!snap.exists()){if(variable==='products')products=[];refreshVisibleCloudData(variable);setCloudConnectionState(variable==='products'?'● Catálogo de produtos não encontrado no Firebase':'● Dados Firebase actualizados');return;}
+   if(!snap.exists()){const empty=['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(variable)?[]:(variable==='inventoryState'?{checks:{},reports:[]}:(variable==='settings'||variable==='dayState'?{}:null));if(variable==='products')products=[];else if(variable==='orders')orders=[];else if(variable==='movements')movements=[];else if(variable==='suppliers')suppliers=[];else if(variable==='purchases')purchases=[];else if(variable==='expenses')expenses=[];else if(variable==='financeMoves')financeMoves=[];else if(variable==='clients')clients=[];else if(variable==='commercialDocs')commercialDocs=[];else if(variable==='journalEntries')journalEntries=[];else if(variable==='inventoryState'){inventoryState=empty;inventoryChecks={};inventoryReports=[];}else if(variable==='settings')loadSettings();if(empty!==null)localStorage.setItem(key,JSON.stringify(empty));refreshVisibleCloudData(variable);setCloudConnectionState(variable==='products'?'● Catálogo de produtos não encontrado no Firebase':'● Firebase ligado; sem registos em '+node);return;}
    let value=snap.val();
    if(['products','orders','movements','suppliers','purchases','expenses','financeMoves','clients','commercialDocs','journalEntries'].includes(variable)&&!Array.isArray(value))value=Object.values(value||{});
    localStorage.setItem(key,JSON.stringify(value));
@@ -460,7 +524,7 @@ function startCloudRealtimeSync(){
    setCloudConnectionState('● Sincronização em tempo real');
   },err=>{console.error('Erro de sincronização Firebase ('+node+'):',err);setCloudConnectionState('● Erro de sincronização: '+(err.code||err.message||'verifique a ligação'),true);});
  });
- if(isAdmin())fbDB.ref('data/auditEvents').limitToLast(1500).on('value',snap=>{audit=Object.values(snap.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));localStorage.setItem('loja_audit',JSON.stringify(audit));if(document.getElementById('page-auditoria')?.classList.contains('active'))renderAudit();},err=>{console.error('Erro ao sincronizar auditoria:',err);setCloudConnectionState('● Erro de sincronização',true);});
+ if(isAdmin()){const auditRef=fbDB.ref('data/auditEvents').limitToLast(1500);brommoRealtimeRefs.push(auditRef);auditRef.on('value',snap=>{audit=Object.values(snap.val()||{}).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));localStorage.setItem('loja_audit',JSON.stringify(audit));if(document.getElementById('page-auditoria')?.classList.contains('active'))renderAudit();},err=>{console.error('Erro ao sincronizar auditoria:',err);setCloudConnectionState('● Erro de sincronização',true);});}
  }
 function refreshVisibleCloudData(changed){
  const active=document.querySelector('.page.active')?.id||'';
@@ -479,8 +543,44 @@ function refreshVisibleCloudData(changed){
  if(changed==='financeMoves'&&active==='page-financeiro')renderFinance();
  if(changed==='dayState'&&active==='page-fecho')renderDayClose();
 }
-async function loginBrommo(){const email=usernameToEmail(document.getElementById('authUser').value),password=document.getElementById('authPass').value;if(!email||!password){document.getElementById('authError').textContent='Introduza o email e a palavra-passe.';return;}const btn=document.getElementById('loginButton');btn.disabled=true;try{const cred=await fbAuth.signInWithEmailAndPassword(email,password);const token=await cred.user.getIdTokenResult(true);let profile={};try{const snap=await fbDB.ref('userProfiles/'+cred.user.uid).once('value');profile=snap.val()||{};}catch(profileError){console.warn('Perfil adicional indisponível; a autenticação Firebase foi validada.',profileError);}if(profile.active===false)throw new Error('Este acesso foi desactivado pelo administrador.');const localUser=Object.values(employeeDirectory||{}).find(x=>x&&(String(x.email||x.username||'').toLowerCase()===email||String(x.username||'').toLowerCase()===email.replace('@brommo.app','')))||{};currentUser={uid:cred.user.uid,username:email,name:profile.name||localUser.name||email.split('@')[0],role:token.claims.admin===true?'admin':'employee'};await loadCloudData();startCloudRealtimeSync();document.getElementById('authScreen').style.display='none';document.getElementById('sessionName').textContent=currentUser.name;document.getElementById('sessionRole').textContent=currentUser.role==='admin'?'Administrador':'Funcionário';document.getElementById('sessionAvatar').textContent=(currentUser.name||'B').slice(0,1).toUpperCase();applyPermissions();log('Início de sessão',currentUser.name,0,'Acesso ao BROMMO');showPage('farmacia');}catch(e){document.getElementById('authError').textContent=e.code==='auth/invalid-credential'||e.code==='auth/user-not-found'?'Email ou palavra-passe incorrectos.':(e.message||'Não foi possível iniciar sessão.');}finally{btn.disabled=false;}}
-function logoutBrommo(){alert('Esta é uma pré-visualização sem sessão de utilizador.');}
+async function loginBrommo(){
+ const email=usernameToEmail(document.getElementById('authUser').value),password=document.getElementById('authPass').value;
+ const error=document.getElementById('authError'),btn=document.getElementById('loginButton');
+ error.textContent='';
+ if(!email||!password){error.textContent='Introduza o email/utilizador e a palavra-passe.';return;}
+ btn.disabled=true;btn.textContent='A verificar…';
+ try{await fbAuth.signInWithEmailAndPassword(email,password);}
+ catch(e){error.textContent=(e.code==='auth/invalid-credential'||e.code==='auth/user-not-found'||e.code==='auth/wrong-password')?'Email/utilizador ou palavra-passe incorrectos.':(e.message||'Não foi possível iniciar sessão.');}
+ finally{btn.disabled=false;btn.textContent='Entrar no BROMMO';}
+}
+async function logoutBrommo(){
+ brommoRealtimeRefs.forEach(ref=>{try{ref.off();}catch(e){}});brommoRealtimeRefs=[];brommoRealtimeStarted=false;currentUser=null;adminApprovalUntil=0;
+ try{await fbAuth.signOut();}catch(e){setCloudConnectionState('● Erro ao terminar sessão',true);}
+}
+let brommoAuthHandlingUid=null;
+async function handleBrommoAuthState(user){
+ const screen=document.getElementById('authScreen');
+ if(!user){currentUser=null;brommoAuthHandlingUid=null;document.body.classList.remove('authenticated');screen.style.display='flex';document.getElementById('authPass').value='';setCloudConnectionState('● Aguardando autenticação Firebase');return;}
+ if(brommoAuthHandlingUid===user.uid&&currentUser)return;
+ brommoAuthHandlingUid=user.uid;document.getElementById('authError').textContent='A carregar dados da farmácia…';document.getElementById('loginButton').disabled=true;
+ try{
+  await loadEmployeeDirectory();
+  const token=await user.getIdTokenResult(true);let profile={};
+  try{const snap=await fbDB.ref('userProfiles/'+user.uid).once('value');profile=snap.val()||{};}catch(e){console.warn('Perfil adicional indisponível; autenticação Firebase validada.',e);}
+  if(profile.active===false)throw new Error('Este acesso foi desactivado pelo administrador.');
+  const email=String(user.email||'').toLowerCase();
+  const localUser=Object.values(employeeDirectory||{}).find(x=>x&&(String(x.email||x.username||'').toLowerCase()===email||String(x.username||'').toLowerCase()===email.replace('@brommo.app','')))||{};
+  currentUser={uid:user.uid,username:email,name:profile.name||localUser.name||email.split('@')[0],role:token.claims.admin===true?'admin':'employee'};
+  await loadCloudData();startCloudRealtimeSync();
+  document.body.classList.add('authenticated');screen.style.display='none';
+  document.getElementById('sessionName').textContent=currentUser.name;
+  document.getElementById('sessionRole').textContent=currentUser.role==='admin'?'Administrador':'Funcionário';
+  document.getElementById('sessionAvatar').textContent=(currentUser.name||'B').slice(0,1).toUpperCase();
+  applyPermissions();showPage('farmacia');
+  setCloudConnectionState(brommoFirebaseDataReady.products?'● Sincronização em tempo real':'● Ligado; catálogo ainda não existe no Firebase',!brommoFirebaseDataReady.products);
+ }catch(e){document.getElementById('authError').textContent=e.message||'Não foi possível carregar os dados Firebase.';await fbAuth.signOut();}
+ finally{document.getElementById('loginButton').disabled=false;}
+}
 
 function applyPermissions(){const admin=isAdmin();document.querySelectorAll('.nav button').forEach(b=>{let p=b.dataset.page;b.style.display=(!admin&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade'].includes(p))?'none':''});document.querySelectorAll('[data-page=fecho]').forEach(b=>b.style.display='');document.querySelectorAll('#page-fecho #closeDayButton').forEach(b=>b.style.display=admin?'inline-flex':'none');document.querySelectorAll('[data-report]').forEach(b=>{b.style.display=(!admin&&['team','cash'].includes(b.dataset.report))?'none':''});document.querySelectorAll('#page-relatorios .sectionhead .btn.gray').forEach(b=>b.style.display=admin?'':'none');const recovery=document.getElementById('purchaseRecoveryButton');if(recovery)recovery.style.display=admin?'':'none';const register=document.getElementById('registerPurchaseButton');if(register)register.style.display='';document.querySelectorAll('#page-fornecedores button[onclick="openSupplier()"]').forEach(b=>b.style.display='');document.querySelectorAll('#page-estoque #moveType option').forEach(o=>{o.disabled=!admin&&o.value!=='Entrada'});}
 let cart=[],reportTab='overview',editingId=null;
@@ -1116,7 +1216,7 @@ function renderAudit(){if(!isAdmin())return deny();let q=(auditSearch.value||'')
 function loadSettings(){const c=JSON.parse(localStorage.getItem('loja_settings')||'{}');storeName.value=c.name??localStorage.getItem('loja_name')??'BROMMO';storeNuit.value=c.nuit||'';storePhone.value=c.phone||'';storeLocation.value=c.location||'';storeManager.value=c.manager||'Administrador';receiptFooter.value=c.footer??'Obrigado pela sua preferência!\nVolte sempre.';}
 function saveSettings(){if(!isAdmin())return deny();const c={name:storeName.value.trim(),nuit:storeNuit.value.trim(),phone:storePhone.value.trim(),location:storeLocation.value.trim(),manager:storeManager.value.trim(),footer:receiptFooter.value};localStorage.setItem('loja_settings',JSON.stringify(c));localStorage.setItem('loja_name',c.name||'BROMMO');if(fbAuth.currentUser)fbDB.ref('data/settings').set(c);alert('Definições guardadas e sincronizadas.')}
 searchSale.addEventListener('input',renderSale);catFilter.addEventListener('change',renderSale);searchProducts.addEventListener('input',renderProducts);productCat.addEventListener('change',renderProducts);auditSearch.addEventListener('input',renderAudit);
-window.BROMMO_VERSION='2.0-PHARMA';window.BROMMO_PREVIEW_MODE=true;if(document.getElementById('searchSale'))document.getElementById('searchSale').value='';if(document.getElementById('catFilter'))document.getElementById('catFilter').value='';currentUser={uid:'local-preview',username:'pre-visualizacao',name:'Demonstração',role:'admin'};document.getElementById('sessionName').textContent='BROMMO PHARMA 2.0';document.getElementById('sessionRole').textContent='ERP Farmacêutico 2.0 · modo local';document.getElementById('sessionAvatar').textContent='B';loadSettings();fillCats();renderSale();showPage('farmacia');
+window.BROMMO_VERSION='2.0-PHARMA';window.BROMMO_PREVIEW_MODE=false;if(document.getElementById('searchSale'))document.getElementById('searchSale').value='';if(document.getElementById('catFilter'))document.getElementById('catFilter').value='';document.body.classList.remove('authenticated');document.getElementById('authScreen').style.display='flex';setCloudConnectionState('● Aguardando autenticação Firebase');fbAuth.onAuthStateChanged(handleBrommoAuthState);
 
 // MÓDULOS FINANCEIROS E CLIENTES — dados sincronizados no mesmo Firebase do BROMMO.
 function escB(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
