@@ -11,7 +11,7 @@ Esta integração foi preparada numa branch separada e não altera a versão pri
 - O UID administrador está configurado no Worker para separar a consulta dos nós administrativos.
 
 ## Configuração no Cloudflare
-Crie um Worker separado chamado `brommo-ia`, usando `ia/worker.js) como entrada.
+Crie um Worker separado chamado `brommo-ia`, usando `ia/worker.js` como entrada.
 
 Configure estas variáveis:
 - `FIREBASE_DATABASE_URL`: URL do Realtime Database BROMMO.
