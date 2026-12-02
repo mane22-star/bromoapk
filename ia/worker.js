@@ -33,7 +33,8 @@ export default {
       const token = bearer.startsWith("Bearer ") ? bearer.slice(7) : "";
       if (!token) return reply({ error: "Inicie sessão no BROMMO." }, 401);
       const user = await userFromToken(token, env);
-      const profileUrl = env.FIREBASE_DATABASE_URL.replace(/\\/$/, "") + "/userProfiles/" + encodeURIComponent(user.uid) + ".json?auth=" + encodeURIComponent(token);
+      const dbUrl = env.FIREBASE_DATABASE_URL.endsWith("/") ? env.FIREBASE_DATABASE_URL.slice(0, -1) : env.FIREBASE_DATABASE_URL;
+      const profileUrl = dbUrl + "/userProfiles/" + encodeURIComponent(user.uid) + ".json?auth=" + encodeURIComponent(token);
       const profileResponse = await fetch(profileUrl);
       const profile = profileResponse.ok ? await profileResponse.json() : null;
       if (user.uid !== ADMIN_UID && (!profile || profile.active !== true)) return reply({ error: "Perfil BROMMO inactivo ou sem autorização." }, 403);
