@@ -1603,7 +1603,7 @@ async function sendBrommoAI(){
  input.value='';button.disabled=true;button.textContent='A consultar…';if(status)status.textContent='A consultar os dados autorizados…';renderBrommoAI();
  try{
   const token=await fbAuth.currentUser.getIdToken();
-  const response=await fetch(endpoint+'/api/ia/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,history:history.slice(-9)})});
+  const response=await fetch(endpoint+'/api/ia/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,history:history.slice(0,-1).slice(-8)})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'Não foi possível contactar a IA.');
   const updated=brommoAIHistory();updated.push({role:'assistant',content:String(data.answer||'Sem resposta.')});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(updated.slice(-30)));
   if(status)status.textContent='Resposta recebida · modo somente leitura.';
