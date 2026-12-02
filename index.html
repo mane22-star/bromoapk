@@ -373,7 +373,41 @@ body.authenticated .auth-screen{display:none!important}
 <section class="page" id="page-auditoria"><div class="sectionhead"><h2>Histórico & Auditoria</h2><button class="btn light" onclick="renderAudit()">↻ Actualizar</button></div><div class="toolbar"><input class="search" id="auditSearch" placeholder="Pesquisar por produto ou movimento..."></div><div class="tablewrap"><table><thead><tr><th>Data / hora</th><th>Operação</th><th>Produto / referência</th><th>Quantidade</th><th>Utilizador</th><th>Detalhes</th></tr></thead><tbody id="auditTable"></tbody></table></div></section>
 
 <section class="page" id="page-definicoes"><div class="card" style="max-width:760px"><h2>Definições da loja</h2><p class="hint">Personalize os dados apresentados nos documentos e relatórios.</p><div class="formgrid"><div class="field"><label>Nome da loja</label><input id="storeName" value="BROMMO" placeholder="Nome da loja"></div><div class="field"><label>Número de contribuinte (NUIT)</label><input id="storeNuit" placeholder="NUIT da loja"></div><div class="field"><label>Telefone / contacto</label><input id="storePhone" placeholder="+258 ..."></div><div class="field"><label>Localização / endereço</label><input id="storeLocation" placeholder="Bairro, cidade, província"></div><div class="field"><label>Responsável</label><input id="storeManager" value="Administrador"></div><div class="field"><label>Moeda</label><select id="storeCurrency"><option>Metical (MT)</option></select></div><div class="field" style="grid-column:1/-1"><label>Rodapé personalizado do recibo</label><textarea id="receiptFooter" rows="3" placeholder="Ex.: Obrigado pela sua preferência!
-Volte sempre."></textarea></div></div><button class="btn" onclick="saveSettings()">Guardar definições</button><div class="notice" style="margin-top:16px">Os dados desta demonstração são guardados no armazenamento local deste navegador. Exporte ou faça cópias de segurança antes de limpar os dados do navegador.</div></div></section>
+Volte sempre."></textarea></div></div><button class="btn" onclick="saveSettings()">Guardar definições</button><div class="notice" style="margin-top:16px">Faça cópias de segurança regulares e guarde os ficheiros num local seguro.</div></div>
+<div class="card" style="max-width:900px;margin-top:18px">
+ <h2>Backup e manutenção dos dados</h2>
+ <p class="hint">Crie cópias de segurança, restaure uma cópia anterior ou limpe módulos operacionais.</p>
+ <div class="row" style="flex-wrap:wrap;gap:10px;margin:14px 0">
+  <button class="btn" onclick="downloadBrommoBackup()">⬇ Descarregar backup completo</button>
+  <span class="hint" id="lastBackupInfo">Último backup: ainda não registado neste navegador.</span>
+ </div>
+ <div class="notice">O backup inclui os dados disponíveis neste navegador e, quando a ligação Firebase está activa, uma cópia dos dados da nuvem. O ficheiro pode conter dados de clientes, receitas e movimentos financeiros; guarde-o com segurança.</div>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <h3>Restaurar backup</h3>
+ <p class="hint">A restauração substitui os dados actuais pelos dados contidos no backup seleccionado.</p>
+ <div class="field"><label>Ficheiro de backup (.json)</label><input id="brommoBackupFile" type="file" accept=".json,application/json"></div>
+ <div class="field" style="margin-top:10px"><label>Palavra-passe do administrador</label><input id="maintenancePassword" type="password" autocomplete="current-password" placeholder="Confirme a palavra-passe Firebase"></div>
+ <button class="btn light" style="margin-top:12px" onclick="restoreBrommoBackup()">Restaurar backup seleccionado</button>
+ <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+ <h3 style="color:#b42318">Limpar dados operacionais</h3>
+ <p class="hint">Seleccione os módulos que pretende limpar. As definições da farmácia e as contas de acesso serão preservadas.</p>
+ <div class="formgrid" style="margin:12px 0">
+  <label><input type="checkbox" class="brommo-clear-module" value="products" checked> Medicamentos e produtos</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="sales" checked> Vendas e pedidos</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="stock" checked> Movimentos e inventário</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="purchases" checked> Distribuidores e compras</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="finance" checked> Gestão financeira e despesas</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="clients" checked> Utentes / clientes</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="documents" checked> Documentos e receitas</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="accounting" checked> Contabilidade</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="day" checked> Estado e histórico de fechos do dia</label>
+  <label><input type="checkbox" class="brommo-clear-module" value="audit"> Histórico & auditoria</label>
+ </div>
+ <div class="field"><label>Código padrão de confirmação</label><input id="maintenanceConfirmCode" placeholder="Escreva exactamente: APAGAR BROMMO"></div>
+ <p class="hint">Código de confirmação: <b>APAGAR BROMMO</b>. Além deste código, será exigida a palavra-passe do administrador.</p>
+ <button class="btn red" style="margin-top:12px" onclick="clearBrommoOperationalData()">🗑 Fazer backup e limpar módulos seleccionados</button>
+ <p class="hint" style="margin-top:12px">A limpeza é permanente. O sistema descarrega automaticamente um backup antes de apagar os dados. Não feche esta página durante a operação.</p>
+</div></section>
 
 <section class="page" id="page-documentos">
  <div class="sectionhead"><div><h2>Documentos e Receitas</h2><p class="hint">Orçamentos, proformas, receitas normais, psicotrópicos, estupefacientes e documentos internos.</p></div><button class="btn" onclick="openCommercialDocument()">＋ Novo documento</button></div>
@@ -1233,8 +1267,99 @@ function generateReportPDF(){if(!isAdmin())return deny('Apenas o administrador p
 
 document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-report]').forEach(x=>x.classList.toggle('active',x===b));reportTab=b.dataset.report;renderReports()});
 function renderAudit(){if(!isAdmin())return deny();let q=(auditSearch.value||'').toLowerCase();auditTable.innerHTML=audit.filter(a=>(a.op+' '+a.ref+' '+a.detail).toLowerCase().includes(q)).map(a=>`<tr><td>${a.date}</td><td>${a.op}</td><td>${a.ref}</td><td>${a.qty}</td><td>${a.user}</td><td>${a.detail||'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sem registos.</td></tr>'}
-function loadSettings(){const c=JSON.parse(localStorage.getItem('loja_settings')||'{}');storeName.value=c.name??localStorage.getItem('loja_name')??'BROMMO';storeNuit.value=c.nuit||'';storePhone.value=c.phone||'';storeLocation.value=c.location||'';storeManager.value=c.manager||'Administrador';receiptFooter.value=c.footer??'Obrigado pela sua preferência!\nVolte sempre.';}
+function loadSettings(){const c=JSON.parse(localStorage.getItem('loja_settings')||'{}');storeName.value=c.name??localStorage.getItem('loja_name')??'BROMMO';storeNuit.value=c.nuit||'';storePhone.value=c.phone||'';storeLocation.value=c.location||'';storeManager.value=c.manager||'Administrador';receiptFooter.value=c.footer??'Obrigado pela sua preferência!\nVolte sempre.';const last=localStorage.getItem('loja_last_backup'),info=document.getElementById('lastBackupInfo');if(info)info.textContent=last?'Último backup: '+new Date(last).toLocaleString():'Último backup: ainda não registado neste navegador.';}
 function saveSettings(){if(!isAdmin())return deny();const c={name:storeName.value.trim(),nuit:storeNuit.value.trim(),phone:storePhone.value.trim(),location:storeLocation.value.trim(),manager:storeManager.value.trim(),footer:receiptFooter.value};localStorage.setItem('loja_settings',JSON.stringify(c));localStorage.setItem('loja_name',c.name||'BROMMO');if(fbAuth.currentUser)fbDB.ref('data/settings').set(c);alert('Definições guardadas e sincronizadas.')}
+
+function brommoDownloadJson(payload,filename){
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function buildBrommoBackup(){
+ const local={};
+ for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith('loja_'))local[key]=localStorage.getItem(key);}
+ let firebaseData=null,cloudBackupOk=false;
+ if(fbAuth.currentUser){
+  const snap=await fbDB.ref('data').once('value');
+  firebaseData=snap.val()||{};cloudBackupOk=true;
+ }
+ const createdAt=new Date().toISOString();
+ return {format:'BROMMO_PHARMA_BACKUP',version:1,createdAt,createdBy:currentUser?.name||'Administrador',localStorage:local,firebaseData,cloudBackupOk};
+}
+async function downloadBrommoBackup(){
+ if(!isAdmin())return deny('Apenas o administrador pode criar backups.');
+ try{
+  const backup=await buildBrommoBackup();
+  brommoDownloadJson(backup,'BROMMO_BACKUP_'+brommoTodayISO()+'.json');
+  localStorage.setItem('loja_last_backup',backup.createdAt);
+  const info=document.getElementById('lastBackupInfo');if(info)info.textContent='Último backup: '+new Date(backup.createdAt).toLocaleString();
+  alert(backup.cloudBackupOk?'Backup completo criado com dados locais e Firebase.':'Backup local criado. Firebase não estava autenticado.');
+ }catch(e){console.error('Erro ao criar backup:',e);alert('Não foi possível criar o backup. Nenhum dado foi apagado. '+(e.message||''));}
+}
+async function restoreBrommoBackup(){
+ if(!isAdmin())return deny('Apenas o administrador pode restaurar backups.');
+ const file=document.getElementById('brommoBackupFile')?.files?.[0],pass=document.getElementById('maintenancePassword')?.value||'';
+ if(!file)return alert('Seleccione primeiro um ficheiro de backup JSON.');
+ if(!pass)return alert('Introduza a palavra-passe do administrador.');
+ if(!await verifyAdminPassword(pass))return alert('Palavra-passe incorrecta ou autenticação administrativa não confirmada.');
+ try{
+  const backup=JSON.parse(await file.text());
+  if(backup.format!=='BROMMO_PHARMA_BACKUP'||!backup.localStorage||typeof backup.localStorage!=='object')throw new Error('O ficheiro seleccionado não é um backup válido do BROMMO.');
+  if(!confirm('ATENÇÃO: a restauração vai substituir os dados actuais pelos dados deste backup. Deseja continuar?'))return;
+  if(fbAuth.currentUser&&(backup.firebaseData===null||backup.firebaseData===undefined))throw new Error('Este backup contém apenas dados locais. Para evitar que o Firebase volte a substituir os dados, utilize um backup completo criado com a ligação Firebase activa.');
+  if(backup.firebaseData!==null&&backup.firebaseData!==undefined){
+   if(!fbAuth.currentUser)throw new Error('Inicie sessão no Firebase antes de restaurar um backup da nuvem.');
+   await fbDB.ref('data').set(backup.firebaseData);
+  }
+  Object.entries(backup.localStorage).forEach(([key,value])=>{if(key.startsWith('loja_')&&typeof value==='string')localStorage.setItem(key,value);});
+  localStorage.setItem('loja_last_backup',backup.createdAt||new Date().toISOString());
+  alert('Backup restaurado. O sistema será actualizado agora.');
+  location.reload();
+ }catch(e){console.error('Erro ao restaurar backup:',e);alert('Falha ao restaurar: '+(e.message||'verifique o ficheiro e a ligação Firebase.'));}
+}
+async function clearBrommoOperationalData(){
+ if(!isAdmin())return deny('Apenas o administrador pode limpar dados.');
+ const pass=document.getElementById('maintenancePassword')?.value||'';
+ const code=(document.getElementById('maintenanceConfirmCode')?.value||'').trim();
+ if(!pass)return alert('Introduza a palavra-passe do administrador.');
+ if(!await verifyAdminPassword(pass))return alert('Palavra-passe incorrecta ou autenticação administrativa não confirmada.');
+ if(code!=='APAGAR BROMMO')return alert('Código de confirmação incorrecto. Escreva exactamente: APAGAR BROMMO.');
+ const selected=[...document.querySelectorAll('.brommo-clear-module:checked')].map(x=>x.value);
+ if(!selected.length)return alert('Seleccione pelo menos um módulo para limpar.');
+ const groups={
+  products:{local:['loja_products'],cloud:['products']},
+  sales:{local:['loja_orders'],cloud:['orders']},
+  stock:{local:['loja_moves','loja_inventory_state'],cloud:['movements','inventoryState']},
+  purchases:{local:['loja_suppliers','loja_purchases'],cloud:['suppliers','purchases']},
+  finance:{local:['loja_expenses','loja_finance_moves'],cloud:['expenses','financeMoves']},
+  clients:{local:['loja_clients'],cloud:['clients']},
+  documents:{local:['loja_commercial_docs'],cloud:['commercialDocs']},
+  accounting:{local:['loja_journal_entries'],cloud:['journalEntries']},
+  day:{local:['loja_day_state','loja_day_closures'],cloud:['dayState','dayClosures']},
+  audit:{local:['loja_audit'],cloud:['auditEvents']}
+ };
+ const labels={products:'Medicamentos e produtos',sales:'Vendas e pedidos',stock:'Movimentos e inventário',purchases:'Distribuidores e compras',finance:'Gestão financeira e despesas',clients:'Utentes / clientes',documents:'Documentos e receitas',accounting:'Contabilidade',day:'Estado e histórico de fechos do dia',audit:'Histórico e auditoria'};
+ const chosen=selected.map(k=>labels[k]).join(', ');
+ if(!confirm('VAI SER CRIADO UM BACKUP E DEPOIS ELIMINADOS ESTES DADOS:\n\n'+chosen+'\n\nAs definições e contas de acesso serão preservadas. Confirma?'))return;
+ try{
+  const backup=await buildBrommoBackup();
+  if(fbAuth.currentUser&&!backup.cloudBackupOk)throw new Error('Não foi possível confirmar o backup Firebase. A limpeza foi cancelada.');
+  brommoDownloadJson(backup,'BROMMO_BACKUP_ANTES_DA_LIMPEZA_'+brommoTodayISO()+'.json');
+  localStorage.setItem('loja_last_backup',backup.createdAt);
+  for(const group of selected){
+   const cfg=groups[group];
+   cfg.local.forEach(key=>localStorage.removeItem(key));
+   if(fbAuth.currentUser)for(const node of cfg.cloud)await fbDB.ref('data/'+node).remove();
+  }
+  const entry={date:brommoLocalDateTime(),op:'Limpeza administrativa de dados',ref:'Definições',qty:0,user:currentUser?.name||'Administrador',detail:'Módulos limpos: '+chosen+'. Backup criado automaticamente em '+backup.createdAt,createdAt:Date.now()};
+  const auditRows=JSON.parse(localStorage.getItem('loja_audit')||'[]');auditRows.unshift(entry);localStorage.setItem('loja_audit',JSON.stringify(auditRows));
+  if(fbAuth.currentUser)await fbDB.ref('data/auditEvents').push(entry);
+  alert('Backup descarregado e limpeza concluída. O sistema será actualizado agora.');
+  location.reload();
+ }catch(e){console.error('Erro na limpeza administrativa:',e);alert('A operação foi interrompida. Verifique a ligação e o backup. '+(e.message||''));}
+}
+
 searchSale.addEventListener('input',renderSale);catFilter.addEventListener('change',renderSale);searchProducts.addEventListener('input',renderProducts);productCat.addEventListener('change',renderProducts);auditSearch.addEventListener('input',renderAudit);
 window.BROMMO_VERSION='2.0-PHARMA';window.BROMMO_PREVIEW_MODE=false;if(document.getElementById('searchSale'))document.getElementById('searchSale').value='';if(document.getElementById('catFilter'))document.getElementById('catFilter').value='';document.body.classList.remove('authenticated');document.getElementById('authScreen').style.display='flex';setCloudConnectionState('● Aguardando autenticação Firebase');fbAuth.onAuthStateChanged(handleBrommoAuthState);
 
