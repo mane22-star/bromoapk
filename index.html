@@ -272,7 +272,6 @@ body.authenticated .auth-screen{display:none!important}
  <button data-page="relatorios"><span class="ico">▤</span><span class="txt">Relatórios</span></button>
  <button data-page="auditoria"><span class="ico">◷</span><span class="txt">Histórico & Auditoria</span></button>
  <button data-page="definicoes"><span class="ico">⚙</span><span class="txt">Definições</span></button>
- <button data-page="ia"><span class="ico">✦</span><span class="txt">BROMMO IA</span></button>
  </nav><div class="sidefoot"><b>BROMMO PHARMA ERP 2.0</b><br>Gestão de farmácia privada<br>Moeda: Metical (MT)<br>Gestão farmacêutica<br><span class="connection-state">● Ligação Firebase</span></div>
 </aside>
 <main class="main">
@@ -325,7 +324,7 @@ body.authenticated .auth-screen{display:none!important}
   </div>
   <div class="card"><h2>Resumo por pagamento</h2><div id="closePayments"></div><div class="totalrow big"><span>Total recebido em vendas</span><b id="closeTotal">0,00 MT</b></div></div>
  </div>
- <div class="card" style="margin-bottom:16px"><h2>Observações do fecho</h2><div class="field"><label>Notas (opcional)</label><textarea id="closeNotes" rows="3" placeholder="Ex.: diferença explicada, ocorrência na caixa..."></textarea></div><div class="row"><button class="btn gray" onclick="renderDayClose()">Actualizar valores</button><button class="btn blue" onclick="printDayClose()">Imprimir / PDF</button><button class="btn red" id="closeDayButton" onclick="closeBusinessDay()">🔒 FECHAR O DIA</button><button class="btn light" id="openNextDayButton" style="display:none" onclick="openNextBusinessDay()">＋ ABRIR NOVO DIA</button></div><p class="hint">O fecho bloqueia novas vendas neste dia. Quando a data avançar, o sistema abre automaticamente o novo dia, mantendo o histórico e iniciando a caixa com fundo zero.</p></div>
+ <div class="card" style="margin-bottom:16px"><h2>Observações do fecho</h2><div class="field"><label>Notas (opcional)</label><textarea id="closeNotes" rows="3" placeholder="Ex.: diferença explicada, ocorrência na caixa..."></textarea></div><div class="row"><button class="btn gray" onclick="renderDayClose()">Actualizar valores</button><button class="btn blue" onclick="printDayClose()">Imprimir / PDF</button><button class="btn red" id="closeDayButton" onclick="closeBusinessDay()">🔒 FECHAR O DIA</button><button class="btn light" id="dateRepairButton" onclick="repairInvalidOperationDay()">🛠 DIAGNÓSTICO / CORRIGIR DATA</button><button class="btn light" id="openNextDayButton" style="display:none" onclick="openNextBusinessDay()">＋ ABRIR NOVO DIA</button></div><p class="hint">O fecho bloqueia novas vendas neste dia. Quando a data avançar, o sistema abre automaticamente o novo dia, mantendo o histórico e iniciando a caixa com fundo zero.</p></div>
  <div class="sectionhead"><h2>Histórico de fechos</h2><button class="btn light" onclick="renderDayClose()">↻ Actualizar</button></div>
  <div class="tablewrap"><table><thead><tr><th>Data</th><th>Vendas</th><th>Total vendido</th><th>Dinheiro contado</th><th>Diferença</th><th>Responsável</th><th>Estado / acção</th></tr></thead><tbody id="closeHistory"></tbody></table></div>
 </section>
@@ -423,25 +422,6 @@ Volte sempre."></textarea></div></div><button class="btn" onclick="saveSettings(
  <div class="grid stats" id="journalStats"></div>
  <div class="tablewrap"><table><thead><tr><th>Data</th><th>Referência</th><th>Descrição</th><th>Conta débito</th><th>Conta crédito</th><th>Débito</th><th>Crédito</th><th>Acção</th></tr></thead><tbody id="journalTable"></tbody></table></div>
 </section>
-
-<section class="page" id="page-ia">
- <div class="card" style="max-width:1000px;margin:0 auto">
-  <div class="sectionhead"><div><h2>✦ BROMMO IA</h2><p class="hint">Assistente de consulta e análise do BROMMO PHARMA. Não executa operações.</p></div><span class="badge blue">Somente leitura</span></div>
-  <div class="notice">A IA consulta apenas os dados que o seu perfil Firebase tem autorização para ler. Funcionários não recebem os módulos financeiros e administrativos.</div>
-  <div class="field"><label for="brommoAiEndpoint">Endereço do Worker BROMMO IA</label><div class="row"><input id="brommoAiEndpoint" type="url" placeholder="https://brommo-ia.seu-subdominio.workers.dev" style="flex:1;min-width:220px"><button class="btn light" type="button" onclick="saveBrommoAIEndpoint()">Guardar endereço</button></div><small class="hint">Introduza o endereço base do Worker publicado no Cloudflare. Não inclua /api/ia/chat.</small></div>
-  <div id="brommoAiStatus" class="hint" style="margin:8px 0 12px">Configure o endereço do Worker para começar.</div>
-  <div id="brommoAiMessages" aria-live="polite" style="height:min(48vh,480px);min-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#f8fafc;padding:14px;margin-bottom:12px">
-   <div class="empty">Olá! Sou o BROMMO IA. Posso ajudar a analisar vendas, stock, produtos e indicadores disponíveis no seu perfil.</div>
-  </div>
-  <div class="quick-picks">
-   <button type="button" onclick="brommoAIQuick('Resume as vendas e os pedidos registados.')">Resumo de vendas</button>
-   <button type="button" onclick="brommoAIQuick('Analisa o estado do stock e identifica produtos com pouca quantidade.')">Analisar stock</button>
-   <button type="button" onclick="brommoAIQuick('Quais são os produtos mais vendidos?')">Mais vendidos</button>
-  </div>
-  <div class="field"><label for="brommoAiInput">A sua pergunta</label><textarea id="brommoAiInput" rows="3" placeholder="Escreva a sua pergunta… (Ctrl + Enter para enviar)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();sendBrommoAI()}"></textarea></div>
-  <div class="row" style="justify-content:space-between"><small class="hint">Não introduza dados pessoais sensíveis de utentes.</small><div class="row"><button class="btn gray" type="button" onclick="clearBrommoAIHistory()">Limpar conversa</button><button class="btn" id="brommoAiSend" type="button" onclick="sendBrommoAI()">Enviar pergunta</button></div></div>
- </div>
-</section>
 </main></div>
 
 <div class="modalback" id="modal"><div class="modal"><div id="modalBody"></div></div></div>
@@ -511,6 +491,21 @@ const BROMMO_ADMIN_UID='L1IrH0cnzxM1R4r8Hbj1025iEmk2';
 let adminApprovalUntil=0; // Mantido apenas para compatibilidade com dados antigos; nunca concede privilégios.
 let employeeDirectory={};
 function isAdmin(){return !!(currentUser&&currentUser.uid===BROMMO_ADMIN_UID)}
+// Confirma a palavra-passe reautenticando a sessão Firebase do administrador.
+async function verifyAdminPassword(password){
+ if(!isAdmin()||!fbAuth.currentUser||!password)return false;
+ const user=fbAuth.currentUser;
+ if(!user.email)return false;
+ try{
+  const credential=firebase.auth.EmailAuthProvider.credential(user.email,String(password));
+  await user.reauthenticateWithCredential(credential);
+  return true;
+ }catch(error){
+  console.warn('Reautenticação administrativa não concluída:',error?.code||'erro');
+  return false;
+ }
+}
+
 function deny(msg='Não tem permissão para executar esta operação.'){
   const safe=String(msg).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   openModal(`<div style="text-align:center"><div style="font-size:34px">🔒</div><h2>Acesso não autorizado</h2><p class="sub">${safe}</p><p style="font-weight:600;margin:12px 0 8px">Solicite ao administrador que configure a sua permissão.</p><div class="modalfoot"><button class="btn" onclick="closeModal()">Fechar</button></div></div>`);
@@ -673,7 +668,7 @@ async function handleBrommoAuthState(user){
  finally{document.getElementById('loginButton').disabled=false;}
 }
 
-function applyPermissions(){const admin=isAdmin();const perms=currentUser?.permissions||{};document.querySelectorAll('.nav button').forEach(b=>{const p=b.dataset.page;const restricted=['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'];const disabled=!admin&&(restricted.includes(p)||(p==='produtos'&&perms.products===false)||(p==='vendas'&&perms.sales===false)||(p==='estoque'&&perms.stock===false)||(p==='pedidos'&&perms.orders===false));b.style.display=disabled?'none':''});document.querySelectorAll('[data-page=fecho]').forEach(b=>b.style.display='');document.querySelectorAll('#page-fecho #closeDayButton').forEach(b=>b.style.display=admin?'inline-flex':'none');document.querySelectorAll('[data-report]').forEach(b=>{b.style.display=(!admin&&['team','cash'].includes(b.dataset.report))?'none':''});document.querySelectorAll('#page-relatorios .sectionhead .btn.gray').forEach(b=>b.style.display=admin?'':'none');const recovery=document.getElementById('purchaseRecoveryButton');if(recovery)recovery.style.display=admin?'':'none';const register=document.getElementById('registerPurchaseButton');if(register)register.style.display=admin?'':'none';document.querySelectorAll('#page-fornecedores button[onclick="openSupplier()"]' ).forEach(b=>b.style.display=admin?'':'none');document.querySelectorAll('#page-estoque #moveType option').forEach(o=>{o.disabled=!admin&&o.value!=='Entrada'});}
+function applyPermissions(){const admin=isAdmin();const perms=currentUser?.permissions||{};document.querySelectorAll('.nav button').forEach(b=>{const p=b.dataset.page;const restricted=['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'];const disabled=!admin&&(restricted.includes(p)||(p==='produtos'&&perms.products===false)||(p==='vendas'&&perms.sales===false)||(p==='estoque'&&perms.stock===false)||(p==='pedidos'&&perms.orders===false));b.style.display=disabled?'none':''});document.querySelectorAll('[data-page=fecho]').forEach(b=>b.style.display='');document.querySelectorAll('#page-fecho #closeDayButton').forEach(b=>b.style.display=admin?'inline-flex':'none');const dateRepair=document.getElementById('dateRepairButton');if(dateRepair)dateRepair.style.display='inline-flex';document.querySelectorAll('[data-report]').forEach(b=>{b.style.display=(!admin&&['team','cash'].includes(b.dataset.report))?'none':''});document.querySelectorAll('#page-relatorios .sectionhead .btn.gray').forEach(b=>b.style.display=admin?'':'none');const recovery=document.getElementById('purchaseRecoveryButton');if(recovery)recovery.style.display=admin?'':'none';const register=document.getElementById('registerPurchaseButton');if(register)register.style.display=admin?'':'none';document.querySelectorAll('#page-fornecedores button[onclick="openSupplier()"]' ).forEach(b=>b.style.display=admin?'':'none');document.querySelectorAll('#page-estoque #moveType option').forEach(o=>{o.disabled=!admin&&o.value!=='Entrada'});}
 let cart=[],reportTab='overview',editingId=null;
 function persist(){inventoryState={checks:inventoryChecks,reports:inventoryReports};const data={products,orders,movements,suppliers,purchases,expenses,financeMoves,clients,commercialDocs,journalEntries,inventoryState};const keys={products:'loja_products',orders:'loja_orders',movements:'loja_moves',suppliers:'loja_suppliers',purchases:'loja_purchases',expenses:'loja_expenses',financeMoves:'loja_finance_moves',clients:'loja_clients',commercialDocs:'loja_commercial_docs',journalEntries:'loja_journal_entries',inventoryState:'loja_inventory_state'};for(const [k,v] of Object.entries(data)){
   if(!isAdmin()&&['suppliers','purchases','expenses','financeMoves','journalEntries'].includes(k))continue;
@@ -686,9 +681,9 @@ function persist(){inventoryState={checks:inventoryChecks,reports:inventoryRepor
   }
  }}
 function log(op,ref,qty,detail){const entry={date:brommoLocalDateTime(),op,ref,qty,user:currentUser?.name||'Sistema',detail,createdAt:brommoServerTimestamp()};audit.unshift(entry);localStorage.setItem('loja_audit',JSON.stringify(audit));if(fbAuth.currentUser&&isAdmin())fbDB.ref('data/auditEvents').push(entry).catch(e=>console.error('Falha ao registar auditoria',e));persist()}
-const pages={ia:['BROMMO IA','Assistente inteligente de consulta e análise.'],farmacia:['Painel da Farmácia','Indicadores farmacêuticos, lotes, validades e reposição.'],clientes:['Clientes','Cadastro e acompanhamento dos clientes.'],documentos:['Documentos comerciais','Orçamentos, proformas e documentos internos.'],contabilidade:['Contabilidade','Diário simplificado e lançamentos de débito e crédito.'],financeiro:['Gestão financeira','Livro de caixa, entradas, saídas e posição financeira.'],gastos:['Gastos e despesas','Registe e acompanhe as despesas operacionais.'],fecho:['Fecho do Dia','Conferência obrigatória da caixa e encerramento diário.'],vendas:['Frente de Caixa','Registe vendas e acompanhe os seus pedidos.'],pedidos:['Pedidos salvos','Consulte e retome vendas guardadas.'],produtos:['Medicamentos e Produtos','Catálogo farmacêutico com DCI, marca, dosagem, forma e regime de dispensa.'],estoque:['Inventário e Rastreabilidade de Lotes','Controlo de movimentos, níveis de stock e rastreabilidade de lotes.'],fornecedores:['Distribuidores & Compras','Compras, recepção de mercadoria, lotes e validades.'],funcionarios:['Funcionários','Gestão da equipa e dos acessos.'],relatorios:['Relatórios','Indicadores, desempenho e apuramento fiscal.'],auditoria:['Histórico & Auditoria','Consulte o registo das operações realizadas.'],definicoes:['Definições','Configure os dados da sua loja.']};
+const pages={farmacia:['Painel da Farmácia','Indicadores farmacêuticos, lotes, validades e reposição.'],clientes:['Clientes','Cadastro e acompanhamento dos clientes.'],documentos:['Documentos comerciais','Orçamentos, proformas e documentos internos.'],contabilidade:['Contabilidade','Diário simplificado e lançamentos de débito e crédito.'],financeiro:['Gestão financeira','Livro de caixa, entradas, saídas e posição financeira.'],gastos:['Gastos e despesas','Registe e acompanhe as despesas operacionais.'],fecho:['Fecho do Dia','Conferência obrigatória da caixa e encerramento diário.'],vendas:['Frente de Caixa','Registe vendas e acompanhe os seus pedidos.'],pedidos:['Pedidos salvos','Consulte e retome vendas guardadas.'],produtos:['Medicamentos e Produtos','Catálogo farmacêutico com DCI, marca, dosagem, forma e regime de dispensa.'],estoque:['Inventário e Rastreabilidade de Lotes','Controlo de movimentos, níveis de stock e rastreabilidade de lotes.'],fornecedores:['Distribuidores & Compras','Compras, recepção de mercadoria, lotes e validades.'],funcionarios:['Funcionários','Gestão da equipa e dos acessos.'],relatorios:['Relatórios','Indicadores, desempenho e apuramento fiscal.'],auditoria:['Histórico & Auditoria','Consulte o registo das operações realizadas.'],definicoes:['Definições','Configure os dados da sua loja.']};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-function showPage(p){if(!currentUser)return;if(!isAdmin()&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'].includes(p)){deny('Esta secção é exclusiva do administrador.');return;}const ep=currentUser?.permissions||{};if(!isAdmin()&&((p==='produtos'&&ep.products===false)||(p==='vendas'&&ep.sales===false)||(p==='estoque'&&ep.stock===false)||(p==='pedidos'&&ep.orders===false))){deny('O seu perfil não tem permissão para esta secção.');return;}if(p==='vendas'&&!checkDayCanSell())p='fecho';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');pageTitle.textContent=pages[p][0];pageSub.textContent=pages[p][1];if(p==='farmacia')renderPharmacyDashboard();if(p==='fecho')renderDayClose();if(p==='vendas'){renderSale();}if(p==='pedidos')renderOrders();if(p==='produtos')renderProducts();if(p==='estoque')renderStock();if(p==='fornecedores')renderSuppliers();if(p==='funcionarios')renderEmployees();if(p==='relatorios')renderReports();if(p==='auditoria')renderAudit();if(p==='clientes')renderClients();if(p==='documentos')renderDocuments();if(p==='contabilidade')renderJournal();if(p==='financeiro')renderFinance();if(p==='gastos')renderExpenses();if(p==='ia')renderBrommoAI()}
+function showPage(p){if(!currentUser)return;if(!isAdmin()&&['funcionarios','auditoria','definicoes','relatorios','financeiro','gastos','contabilidade','fornecedores'].includes(p)){deny('Esta secção é exclusiva do administrador.');return;}const ep=currentUser?.permissions||{};if(!isAdmin()&&((p==='produtos'&&ep.products===false)||(p==='vendas'&&ep.sales===false)||(p==='estoque'&&ep.stock===false)||(p==='pedidos'&&ep.orders===false))){deny('O seu perfil não tem permissão para esta secção.');return;}if(p==='vendas'&&!checkDayCanSell())p='fecho';document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');pageTitle.textContent=pages[p][0];pageSub.textContent=pages[p][1];if(p==='farmacia')renderPharmacyDashboard();if(p==='fecho')renderDayClose();if(p==='vendas'){renderSale();}if(p==='pedidos')renderOrders();if(p==='produtos')renderProducts();if(p==='estoque')renderStock();if(p==='fornecedores')renderSuppliers();if(p==='funcionarios')renderEmployees();if(p==='relatorios')renderReports();if(p==='auditoria')renderAudit();if(p==='clientes')renderClients();if(p==='documentos')renderDocuments();if(p==='contabilidade')renderJournal();if(p==='financeiro')renderFinance();if(p==='gastos')renderExpenses()}
 
 function lotIsExpired(lot,today=brommoTodayISO()){return !!(lot&&lot.expiry&&lot.expiry<today)}
 function lotIsBlocked(lot,today=brommoTodayISO()){return ['bloqueado','quarentena','expirado'].includes(String(lot?.status||'').toLowerCase())||lotIsExpired(lot,today)}
@@ -953,31 +948,45 @@ function todayKey(){return brommoTodayISO()}
 function isValidBrommoDayKey(day){return typeof day==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&!Number.isNaN(Date.parse(day+'T00:00:00'))&&new Date(day+'T00:00:00Z').toISOString().slice(0,10)===day}
 function getDayState(){let raw=localStorage.getItem('loja_day_state'),st=raw?JSON.parse(raw):null;if(!st){st={day:todayKey(),closed:false,openingCash:0};localStorage.setItem('loja_day_state',JSON.stringify(st));return st;}if(!isValidBrommoDayKey(st.day)){return {...st,_invalidDay:true};}return st}
 async function repairInvalidOperationDay(){
- if(!isAdmin())return deny('Só o administrador pode corrigir a data do dia.');
- const rawText=localStorage.getItem('loja_day_state');
- if(!rawText)return alert('Não existe um registo de dia para corrigir.');
- let original;try{original=JSON.parse(rawText)}catch(e){return alert('O registo do dia está danificado. Não foi alterado; solicite uma recuperação técnica dos dados.')}
- if(isValidBrommoDayKey(original?.day))return alert('A data já é válida. Actualize a página.');
- const pass=prompt('Confirme a palavra-passe do administrador para corrigir a data:');
+ if(!isAdmin())return deny('Só o administrador pode executar o diagnóstico/correcção da data.');
+ let rawText=localStorage.getItem('loja_day_state'),original;
+ if(!rawText)return alert('Não existe registo local do dia de operação. Nenhuma alteração foi feita.');
+ try{original=JSON.parse(rawText)}catch(e){return alert('O registo local do dia está danificado. Não foi alterado. Faça primeiro um backup e solicite recuperação técnica.')}
+ const today=todayKey();
+ if(isValidBrommoDayKey(original?.day)){
+  if(original.day!==today&&!original.closed){
+   return alert('Diagnóstico: a data guardada ('+original.day+') é válida, mas o servidor já está em '+today+'. O dia anterior continua aberto e precisa de ser fechado. Não corrija a data: conclua primeiro o fecho para preservar as vendas associadas a '+original.day+'.');
+  }
+  return alert('Diagnóstico concluído: a data do dia ('+original.day+') é válida. Data actual do servidor: '+today+'. Nenhuma alteração foi feita.');
+ }
+ const pass=prompt('Confirme a palavra-passe do administrador para corrigir a data inválida:');
  if(pass===null)return;
- if(!await verifyAdminPassword(pass))return alert('Palavra-passe incorrecta. Nenhuma alteração foi feita.');
+ if(!await verifyAdminPassword(pass))return alert('Palavra-passe incorrecta ou sessão não reautenticada. Nenhuma alteração foi feita.');
  const closures=JSON.parse(localStorage.getItem('loja_day_closures')||'[]');
- const latestValid=closures.find(c=>isValidBrommoDayKey(c.day))?.day||todayKey();
- let entered=prompt('Indique a data correcta do dia de operação (DD/MM/AAAA ou AAAA-MM-DD).\nExemplo: 01/12/2026',latestValid);
+ const latestValid=closures.find(c=>isValidBrommoDayKey(c.day))?.day||today;
+ let entered=prompt('Indique a data correcta do dia de operação (DD/MM/AAAA ou AAAA-MM-DD).\\nExemplo: 02/12/2026',latestValid);
  if(entered===null)return;
  entered=entered.trim();let iso='';
- if(/^\d{4}-\d{2}-\d{2}$/.test(entered))iso=entered;
- else {const m=entered.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);if(m)iso=`${m[3]}-${m[2]}-${m[1]}`;}
- if(!isValidBrommoDayKey(iso))return alert('Data inválida. Use uma data real no formato 01/12/2026. Nenhum dado foi alterado.');
- if(!confirm(`Confirma corrigir a data do dia para ${iso}?\nOs dados originais serão guardados numa cópia de segurança antes da alteração.`))return;
- const backup={savedAt:new Date().toISOString(),savedBy:currentUser.name,original};
- localStorage.setItem('loja_day_state_invalid_backup',JSON.stringify(backup));
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(entered))iso=entered;
+ else{const m=entered.match(/^(\\d{2})[\\/-](\\d{2})[\\/-](\\d{4})$/);if(m)iso=`${m[3]}-${m[2]}-${m[1]}`;}
+ if(!isValidBrommoDayKey(iso))return alert('Data inválida. Use uma data real, por exemplo 02/12/2026. Nenhum dado foi alterado.');
+ if(!confirm(`Confirma corrigir a data inválida para ${iso}?\\nO registo original será guardado numa cópia de segurança antes da alteração.`))return;
+ const backup={savedAt:new Date().toISOString(),savedBy:currentUser.name,original,correctedDay:iso};
  const repaired={...original,day:iso};delete repaired._invalidDay;
- localStorage.setItem('loja_day_state',JSON.stringify(repaired));
- if(fbAuth.currentUser){await fbDB.ref('data/dayStateInvalidBackup').set(backup);await fbDB.ref('data/dayState').set(repaired);}
- log('Correcção da data do dia',iso,0,'Data anterior preservada em cópia de segurança; corrigida por '+currentUser.name);
- renderDayClose();
- alert('Data corrigida para '+iso+'. Os registos anteriores foram preservados. Verifique os totais no Fecho do Dia antes de efectuar o fecho.');
+ try{
+  if(fbAuth.currentUser){
+   await fbDB.ref('data/dayStateInvalidBackup').push(backup);
+   await fbDB.ref('data/dayState').set(repaired);
+  }else throw new Error('Sessão Firebase não está activa.');
+  localStorage.setItem('loja_day_state_invalid_backup',JSON.stringify(backup));
+  localStorage.setItem('loja_day_state',JSON.stringify(repaired));
+  log('Correcção da data do dia',iso,0,'Registo original preservado em backup; corrigido por '+currentUser.name);
+  renderDayClose();
+  alert('Data corrigida para '+iso+'. O registo original foi preservado. Confira vendas, despesas e caixa antes de fechar o dia.');
+ }catch(error){
+  console.error('Falha ao corrigir a data:',error);
+  alert('Não foi possível sincronizar a correcção com o Firebase. O estado activo não foi alterado. Verifique a ligação e as permissões.');
+ }
 }
 function salesForDay(day){return orders.filter(o=>o.status==='Pago'&&(o.dayKey||(()=>{let m=String(o.date||'').match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''})())===day)}
 function checkDayCanSell(){let currentDayState=getDayState();if(currentDayState._invalidDay||!isValidBrommoDayKey(currentDayState.day)){alert('A data do dia de operação está inválida. As vendas estão temporariamente bloqueadas para proteger os registos. Solicite a revisão do fecho do dia ao administrador.');return false;}if(!brommoServerClockReady){alert('A aguardar sincronização da data e hora oficiais do servidor. Verifique a ligação à Internet e tente novamente.');return false;}let st=getDayState(),today=todayKey();if(st.day!==today){if(!st.closed){alert('O dia anterior ainda não foi fechado. Entre em “Fecho do dia” e conclua o fecho antes de iniciar um novo dia.');return false;}if(!isAdmin()){alert('O dia anterior está fechado. Aguarde que o administrador abra o novo dia de operação.');return false;}st={day:today,closed:false,openingCash:0,openedAt:new Date().toISOString(),openedBy:currentUser?.name||'Administrador'};localStorage.setItem('loja_day_state',JSON.stringify(st));if(fbAuth.currentUser)fbDB.ref('data/dayState').set(st).catch(e=>{console.error('Falha ao abrir novo dia:',e);setCloudConnectionState('● Não foi possível sincronizar o novo dia',true);});}if(st.closed){if(isAdmin()){const pass=prompt('Introduza a palavra-passe do administrador para reabrir este dia:');if(pass===null)return false;verifyAdminPassword(pass).then(ok=>{if(!ok){alert('Palavra-passe incorrecta. O dia continua fechado.');return;}const reason=prompt('Indique o motivo obrigatório da reabertura:');if(reason===null)return;if(!reason.trim()){alert('O motivo da reabertura é obrigatório.');return;}if(reopenDayWithAuthorization(st.day,currentUser.name,reason.trim()))showPage('vendas');});return false;}showClosedDayAuthorization(st.day);return false;}return true}
@@ -989,7 +998,42 @@ function reopenClosedDay(day){if(!isAdmin())return deny();openModal(`<div style=
 async function confirmReopenClosedDay(day){if(!isAdmin())return deny();const pass=document.getElementById('reopenHistoryPassword')?.value||'',reason=document.getElementById('reopenHistoryReason')?.value.trim()||'';const err=document.getElementById('reopenHistoryError');if(!await verifyAdminPassword(pass)){err.textContent='Palavra-passe incorrecta.';return;}if(!reason){err.textContent='O motivo da reabertura é obrigatório.';return;}let closures=JSON.parse(localStorage.getItem('loja_day_closures')||'[]'),c=closures.find(x=>x.day===day&&!x.reopenedAt);if(!c){err.textContent='Fecho não encontrado ou já reaberto.';return;}c.reopenedAt=new Date().toISOString();c.reopenedBy=currentUser.name;c.reopenReason=reason;localStorage.setItem('loja_day_closures',JSON.stringify(closures));if(fbAuth.currentUser&&isAdmin())fbDB.ref('data/dayClosures').set(closures);let st=getDayState();if(st.day===day){st.closed=false;st.reopenedAt=c.reopenedAt;st.reopenedBy=currentUser.name;st.reopenReason=reason;localStorage.setItem('loja_day_state',JSON.stringify(st));if(fbAuth.currentUser&&isAdmin())fbDB.ref('data/dayState').set(st);}log('Reabertura de dia',day,0,'Motivo: '+reason);closeModal();renderDayClose();alert('Dia reaberto. O registo original do fecho foi preservado no histórico.')}
 function printDayClose(){renderDayClose();let area=document.getElementById('page-fecho'),w=window.open('','_blank');if(!w){alert('Permita abrir a janela para imprimir o relatório.');return;}w.document.write('<html><head><title>Fecho do Dia</title><style>body{font:14px Arial;padding:25px;color:#222}h1,h2{color:#17683d}table{width:100%;border-collapse:collapse}td,th{padding:9px;border:1px solid #ccc;text-align:left}.card{border:1px solid #ddd;padding:12px;margin:12px 0}.hint{color:#666}</style></head><body><h1>RELATÓRIO DE FECHO DO DIA</h1>'+area.innerHTML+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),400);}
 async function openNextBusinessDay(){if(!isAdmin())return deny('Só o administrador pode abrir um novo dia.');const st=getDayState();if(st._invalidDay||!isValidBrommoDayKey(st.day))return alert('Não é possível abrir um novo dia enquanto a data actual estiver inválida.');if(!st.closed)return alert('Feche primeiro o dia actual.');const today=todayKey();if(today<=st.day)return alert('O novo dia só pode ser aberto quando a data do servidor avançar.');const pass=prompt('Introduza a palavra-passe do administrador para abrir o novo dia:');if(pass===null)return;if(!await verifyAdminPassword(pass))return alert('Palavra-passe incorrecta. O novo dia não foi aberto.');const next={day:today,closed:false,openingCash:0,openedAt:new Date().toISOString(),openedBy:currentUser.name};localStorage.setItem('loja_day_state',JSON.stringify(next));if(fbAuth.currentUser)await fbDB.ref('data/dayState').set(next);log('Abertura de novo dia',today,0,'Aberto por '+currentUser.name);renderDayClose();alert('Novo dia '+today+' aberto com fundo inicial de 0,00 MT.');}
-async function closeBusinessDay(){if(!isAdmin())return deny('Só o administrador pode executar o fecho do dia.');const adminPass=prompt('Confirme a palavra-passe do administrador para fechar o dia:');if(adminPass===null)return;if(!await verifyAdminPassword(adminPass)){alert('Palavra-passe do administrador incorrecta. O dia não foi fechado.');return;}let st=getDayState();if(st._invalidDay||!isValidBrommoDayKey(st.day)){alert('Fecho bloqueado: a data do dia de operação é inválida. Os dados foram preservados e precisam de revisão.');return;}if(st.closed){alert('Este dia já foi fechado.');return;}if(countedCash.value===''){alert('Informe o dinheiro contado na caixa antes de fechar o dia.');return;}let list=salesForDay(st.day),total=list.reduce((a,o)=>a+Number(o.total||0),0),cash=list.filter(o=>/dinheiro|numerário/i.test(o.method||'')).reduce((a,o)=>a+Number(o.total||0),0),dayExpenses=expensesBetween(st.day,st.day),cashExpenses=dayExpenses.filter(e=>expenseCashMethod(e.method)).reduce((a,e)=>a+Number(e.amount||0),0),expenseTotal=dayExpenses.reduce((a,e)=>a+Number(e.amount||0),0),expected=Number(st.openingCash||0)+cash-cashExpenses,counted=Number(countedCash.value),difference=counted-expected;if(!confirm(`Confirma o fecho de ${st.day}?\nTotal de vendas: ${money(total)}\nDespesas do dia: ${money(expenseTotal)}\nDespesas pagas em numerário: ${money(cashExpenses)}\nDinheiro esperado: ${money(expected)}\nDinheiro contado: ${money(counted)}\nDiferença: ${money(difference)}\nApós confirmar, não poderá vender nesse dia.`))return;let closures=JSON.parse(localStorage.getItem('loja_day_closures')||'[]');closures.unshift({day:st.day,sales:list.length,total,cash,expenses:expenseTotal,cashExpenses,opening:Number(st.openingCash||0),expected,counted,difference,notes:closeNotes.value,manager:JSON.parse(localStorage.getItem('loja_settings')||'{}').manager||'Administrador',closedAt:new Date().toISOString(),payments:list.reduce((a,o)=>{let k=o.method||'Não indicado';a[k]=(a[k]||0)+Number(o.total||0);return a},{})});localStorage.setItem('loja_day_closures',JSON.stringify(closures));if(fbAuth.currentUser)fbDB.ref('data/dayClosures').set(closures);st.closed=true;st.counted=counted;st.difference=difference;localStorage.setItem('loja_day_state',JSON.stringify(st));if(fbAuth.currentUser)fbDB.ref('data/dayState').set(st);persist();renderDayClose();alert('Fecho do dia concluído e guardado. O próximo dia só será iniciado quando a data mudar.');}
+async function closeBusinessDay(){
+ if(!isAdmin())return deny('Só o administrador pode executar o fecho do dia.');
+ const adminPass=prompt('Confirme a palavra-passe do administrador para fechar o dia:');
+ if(adminPass===null)return;
+ if(!await verifyAdminPassword(adminPass))return alert('Palavra-passe incorrecta ou sessão não reautenticada. O dia não foi fechado.');
+ const st=getDayState();
+ if(st._invalidDay||!isValidBrommoDayKey(st.day)){alert('Fecho bloqueado: a data do dia de operação é inválida. Use “DIAGNÓSTICO / CORRIGIR DATA”.');return;}
+ if(st.closed){alert('Este dia já foi fechado.');return;}
+ if(countedCash.value===''||!Number.isFinite(Number(countedCash.value))||Number(countedCash.value)<0){alert('Informe um valor válido para o dinheiro contado na caixa.');return;}
+ const list=salesForDay(st.day);
+ const total=list.reduce((a,o)=>a+Number(o.total||0),0);
+ const cash=list.filter(o=>/dinheiro|numerário/i.test(o.method||'')).reduce((a,o)=>a+Number(o.total||0),0);
+ const dayExpenses=expensesBetween(st.day,st.day);
+ const cashExpenses=dayExpenses.filter(e=>expenseCashMethod(e.method)).reduce((a,e)=>a+Number(e.amount||0),0);
+ const expenseTotal=dayExpenses.reduce((a,e)=>a+Number(e.amount||0),0);
+ const expected=Number(st.openingCash||0)+cash-cashExpenses;
+ const counted=Number(countedCash.value),difference=counted-expected;
+ if(!confirm(`Confirma o fecho de ${st.day}?\\nTotal de vendas: ${money(total)}\\nDespesas do dia: ${money(expenseTotal)}\\nDespesas pagas em numerário: ${money(cashExpenses)}\\nDinheiro esperado: ${money(expected)}\\nDinheiro contado: ${money(counted)}\\nDiferença: ${money(difference)}\\nApós confirmar, não poderá vender nesse dia.`))return;
+ const closures=JSON.parse(localStorage.getItem('loja_day_closures')||'[]');
+ if(closures.some(c=>c.day===st.day&&!c.reopenedAt)){alert('Já existe um fecho activo para esta data. Actualize o histórico antes de continuar.');return;}
+ const closure={day:st.day,sales:list.length,total,cash,expenses:expenseTotal,cashExpenses,opening:Number(st.openingCash||0),expected,counted,difference,notes:closeNotes.value,manager:JSON.parse(localStorage.getItem('loja_settings')||'{}').manager||currentUser.name||'Administrador',closedAt:new Date().toISOString(),closedBy:currentUser.name,payments:list.reduce((a,o)=>{const k=o.method||'Não indicado';a[k]=(a[k]||0)+Number(o.total||0);return a},{})};
+ const nextClosures=[closure,...closures];
+ const nextState={...st,closed:true,counted,difference,closedAt:closure.closedAt,closedBy:currentUser.name};
+ try{
+  if(!fbAuth.currentUser)throw new Error('Sessão Firebase não está activa. Entre novamente antes de fechar o dia.');
+  await fbDB.ref('data').update({dayClosures:nextClosures,dayState:nextState});
+  localStorage.setItem('loja_day_closures',JSON.stringify(nextClosures));
+  localStorage.setItem('loja_day_state',JSON.stringify(nextState));
+  renderDayClose();
+  log('Fecho do dia',st.day,0,'Fecho confirmado por '+currentUser.name+' · Dinheiro contado: '+money(counted)+' · Diferença: '+money(difference));
+  alert('Fecho do dia concluído e sincronizado com o Firebase. O histórico foi actualizado.');
+ }catch(error){
+  console.error('Falha ao concluir/sincronizar fecho:',error);
+  alert('O fecho não foi confirmado no Firebase. Nenhum fecho foi marcado como concluído. Verifique a ligação e as regras de acesso. Detalhe: '+(error?.message||'erro desconhecido'));
+ }
+}
 openingCash?.addEventListener('change',()=>{let st=getDayState();if(st.closed)return;st.openingCash=Math.max(0,Number(openingCash.value||0));localStorage.setItem('loja_day_state',JSON.stringify(st));renderDayClose()});countedCash?.addEventListener('input',()=>{let st=getDayState(),list=salesForDay(st.day),cash=list.filter(o=>/dinheiro|numerário/i.test(o.method||'')).reduce((a,o)=>a+Number(o.total||0),0),cashExpenses=expensesBetween(st.day,st.day).filter(e=>expenseCashMethod(e.method)).reduce((a,e)=>a+Number(e.amount||0),0),expected=Number(st.openingCash||0)+cash-cashExpenses;expectedCash.textContent=money(expected);cashDifference.textContent=money(Number(countedCash.value||0)-expected);});
 function completeSale(total){if(!brommoServerClockReady){alert('Aguarde pela sincronização da data e hora oficiais do servidor antes de registar a venda.');return;}if(!checkDayCanSell())return;const todayCheck=brommoTodayISO();for(const line of cart){const p=products.find(z=>z.id===line.id);const available=(p?.lots||[]).filter(l=>Number(l.remainingQty??l.qty??0)>0&&(!l.expiry||l.expiry>=todayCheck)&&!['bloqueado','quarentena','expirado','suspeito'].includes(String(l.status||'').toLowerCase())).reduce((a,l)=>a+Number(l.remainingQty??l.qty??0),0);if(available<line.qty){alert('Lotes válidos insuficientes para '+(p?.name||'o produto')+'. Verifique a rastreabilidade antes da dispensa.');return;}}const needsRx=cart.some(x=>products.find(p=>p.id===x.id)?.prescription==='Sim');const rxRef=document.getElementById('prescriptionRef')?.value.trim()||'',dispensedBy=document.getElementById('dispensedBy')?.value.trim()||'';if(needsRx&&(!rxRef||!dispensedBy)){alert('Esta venda inclui medicamento marcado como sujeito a receita. Preencha a referência da receita e o profissional responsável.');return;}let got=Number(received.value||0);if(got<total){alert('O valor recebido é inferior ao total.');return}const patientName=(document.getElementById('salePatientName')?.value||'').trim();window.__brommoReceiptWindow=window.open('about:blank','_blank');let items=cart.map(x=>{let p=products.find(p=>p.id===x.id),need=x.qty,allocations=[],costTotal=0;const todayISO=brommoTodayISO();const validLots=(p.lots||[]).filter(l=>Number(l.remainingQty??l.qty??0)>0&&(!l.expiry||l.expiry>=todayISO)&&!['bloqueado','quarentena','expirado','suspeito'].includes(String(l.status||'').toLowerCase())).sort((a,b)=>String(a.expiry||'9999-12-31').localeCompare(String(b.expiry||'9999-12-31')));for(const lot of validLots){if(need<=0)break;let available=Number(lot.remainingQty??lot.qty??0),take=Math.min(need,available);if('remainingQty' in lot)lot.remainingQty-=take;else lot.qty-=take;need-=take;costTotal+=take*Number(lot.cost||p.cost||0);allocations.push({lotNumber:lot.lotNumber||'Lote não informado / legado',expiry:lot.expiry||'Não informada',status:lot.status||'não identificado',qty:take,cost:Number(lot.cost||p.cost||0),supplier:lot.supplier||p.supplier||''});}if(need>0){alert('Stock por lote válido insuficiente para '+p.name+'. Verifique lotes expirados, sem lote ou saldos antes de dispensar.');throw new Error('Stock por lote insuficiente');}p.stock-=x.qty;return {name:p.name,id:p.id,qty:x.qty,price:p.price,costSnapshot:costTotal/x.qty,allocations}});let order={id:'V'+Date.now().toString().slice(-7),date:brommoLocalDateTime(),customer:customer.value||patientName||'Consumidor final',patientName:patientName||null,items,total,method:payMethod.value,received:got,change:Math.max(0,got-total),status:'Pago',dayKey:getDayState().day,operator:currentUser?.name||'Não identificado',operatorUsername:currentUser?.username||'',prescriptionRef:rxRef||null,dispensedBy:dispensedBy||null};orders.unshift(order);items.forEach(i=>{movements.unshift({date:order.date,product:i.name,type:'Saída (venda)',qty:i.qty,after:products.find(p=>p.id===i.id).stock,note:order.id});log('Venda',i.name,-i.qty,order.id)});cart=[];customer.value='';persist();closeModal();renderSale();generateReceiptPDF(order);alert('Venda concluída com sucesso!\\n'+order.id+' — '+money(total)+'\\nO recibo foi aberto em PDF para impressão.');}
 function saveOrder(){if(!cart.length){alert('Carrinho vazio.');return}let sub=cart.reduce((s,x)=>s+products.find(p=>p.id===x.id).price*x.qty,0),total=sub;orders.unshift({id:'P'+Date.now().toString().slice(-7),date:brommoLocalDateTime(),customer:customer.value||'Sem identificação',items:cart.map(x=>({id:x.id,name:products.find(p=>p.id===x.id).name,qty:x.qty,price:products.find(p=>p.id===x.id).price})),total,status:'Pendente',method:'Por definir',operator:currentUser?.name||'Não identificado',operatorUsername:currentUser?.username||''});persist();cart=[];renderSale();alert('Pedido guardado. Consulte em Pedidos salvos.')}
@@ -1571,46 +1615,6 @@ function renderJournal(){if(jrDate&&!jrDate.value)jrDate.value=isoToday();const 
 function deleteJournalEntry(id){if(!isAdmin())return deny();const e=journalEntries.find(x=>x.id===id);if(!e||!confirm('Excluir este lançamento?'))return;journalEntries=journalEntries.filter(x=>x.id!==id);persist();log('Lançamento contabilístico excluído',e.reference||e.description,0,'');renderJournal()}
 function printJournal(){if(!isAdmin())return deny();renderJournal();const w=window.open('','_blank');if(!w)return alert('Permita janelas pop-up para imprimir.');w.document.write(`<html><head><title>Diário contabilístico BROMMO</title><style>body{font:12px Arial;padding:25px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;text-align:left}</style></head><body><h1>BROMMO — Diário simplificado</h1><p>Emitido em ${brommoLocalDateTime()}</p><table><tr><th>Data</th><th>Ref.</th><th>Descrição</th><th>Débito</th><th>Crédito</th><th>Valor</th></tr>${journalEntries.map(e=>`<tr><td>${escB(e.date)}</td><td>${escB(e.reference||'')}</td><td>${escB(e.description)}</td><td>${e.debit} — ${accountNames[e.debit]}</td><td>${e.credit} — ${accountNames[e.credit]}</td><td>${money(e.amount)}</td></tr>`).join('')}</table></body></html>`);w.document.close();w.print()}
 
-
-/* BROMMO IA — interface de consulta; histórico separado por UID no navegador. */
-function brommoAIEndpoint(){const v=String(localStorage.getItem('brommo_ia_endpoint')||'').trim();return v.endsWith('/')?v.slice(0,-1):v;}
-function brommoAIHistoryKey(){return 'brommo_ia_history_'+String(currentUser?.uid||'anon');}
-function brommoAIHistory(){try{return JSON.parse(localStorage.getItem(brommoAIHistoryKey())||'[]').filter(x=>x&&['user','assistant'].includes(x.role));}catch(e){return [];}}
-function brommoAIEscape(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function renderBrommoAI(){
- const endpoint=document.getElementById('brommoAiEndpoint'),host=document.getElementById('brommoAiMessages'),status=document.getElementById('brommoAiStatus');
- if(!host)return;
- if(endpoint)endpoint.value=brommoAIEndpoint();
- const history=brommoAIHistory();
- host.innerHTML=history.length?history.map(m=>'<div style="display:flex;justify-content:'+(m.role==='user'?'flex-end':'flex-start')+';margin:9px 0"><div style="max-width:88%;padding:10px 13px;border-radius:11px;background:'+(m.role==='user'?'#e8f1fb':'#fff')+';border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere"><b style="display:block;font-size:10px;color:#718096;margin-bottom:5px">'+(m.role==='user'?'Você':'BROMMO IA')+'</b>'+brommoAIEscape(m.content)+'</div></div>').join(''):'<div class="empty">Olá! Sou o BROMMO IA. Posso ajudar a analisar vendas, stock, produtos e indicadores disponíveis no seu perfil.</div>';
- host.scrollTop=host.scrollHeight;
- if(status)status.textContent=brommoAIEndpoint()?'Worker configurado. Aguardando a sua pergunta.':'Configure o endereço do Worker para começar.';
-}
-function saveBrommoAIEndpoint(){
- const input=document.getElementById('brommoAiEndpoint'),raw=String(input?.value||'').trim();
- if(!raw)return alert('Introduza o endereço do Worker.');
- try{const u=new URL(raw);if(u.protocol!=='https:')throw new Error();localStorage.setItem('brommo_ia_endpoint',u.origin);if(input)input.value=u.origin;const s=document.getElementById('brommoAiStatus');if(s)s.textContent='Endereço guardado. Pode testar enviando uma pergunta.';}catch(e){alert('Endereço inválido. Use um endereço HTTPS do Cloudflare Worker.');}
-}
-function clearBrommoAIHistory(){if(!confirm('Limpar o histórico desta conversa neste dispositivo?'))return;localStorage.removeItem(brommoAIHistoryKey());renderBrommoAI();}
-function brommoAIQuick(text){const input=document.getElementById('brommoAiInput');if(input){input.value=text;input.focus();}}
-async function sendBrommoAI(){
- const input=document.getElementById('brommoAiInput'),button=document.getElementById('brommoAiSend'),status=document.getElementById('brommoAiStatus');
- const message=String(input?.value||'').trim(),endpoint=brommoAIEndpoint();
- if(!currentUser||!fbAuth.currentUser)return alert('Inicie sessão no BROMMO.');
- if(!endpoint)return alert('Configure primeiro o endereço do Worker BROMMO IA.');
- if(!message)return;
- const history=brommoAIHistory();history.push({role:'user',content:message});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(history.slice(-30)));
- input.value='';button.disabled=true;button.textContent='A consultar…';if(status)status.textContent='A consultar os dados autorizados…';renderBrommoAI();
- try{
-  const token=await fbAuth.currentUser.getIdToken();
-  const response=await fetch(endpoint+'/api/ia/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({message,history:history.slice(0,-1).slice(-8)})});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||'Não foi possível contactar a IA.');
-  const updated=brommoAIHistory();updated.push({role:'assistant',content:String(data.answer||'Sem resposta.')});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(updated.slice(-30)));
-  if(status)status.textContent='Resposta recebida · modo somente leitura.';
- }catch(e){const updated=brommoAIHistory();updated.push({role:'assistant',content:'Não foi possível concluir a consulta: '+(e.message||'Erro de ligação')});localStorage.setItem(brommoAIHistoryKey(),JSON.stringify(updated.slice(-30)));if(status)status.textContent='Falha na consulta. Verifique o Worker e a ligação.';}
- finally{button.disabled=false;button.textContent='Enviar pergunta';renderBrommoAI();}
-}
-
 </script><style>
 
 /* BROMMO PHARMA 2.0 — UNIFICAÇÃO VISUAL GLOBAL (Painel 1) */
@@ -1694,9 +1698,6 @@ hr{border:0!important;border-top:1px solid #e4ebf1!important}
 .pharmacy-panel-content[hidden]{display:none!important}
 .pharmacy-panel-content{min-width:0}
 @media(max-width:620px){.pharmacy-panel-tabs{grid-template-columns:1fr}.pharmacy-panel-tab{padding:12px}}
-
-#page-ia .quick-picks{margin:8px 0 12px}#page-ia textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:11px;resize:vertical}#page-ia .field input{border:1px solid var(--line);border-radius:8px;padding:10px}
-@media(max-width:620px){#page-ia .row{align-items:stretch}#page-ia .row button{white-space:nowrap}}
 </style>
 
 </body></html>
